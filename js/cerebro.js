@@ -68,15 +68,40 @@
     msn: 'msn', orkut: 'orkut', net: 'internet', pc: 'computador', compu: 'computador', note: 'notebook',
     robo: 'robo', robozinho: 'robo', bot: 'bot', robot: 'robo', ia: 'ia',
     hehe: 'hehe', rs: 'rs', rsrs: 'rsrs', kk: 'kk', lol: 'lol',
-    vtnc: 'vtnc', vsf: 'vsf', fdp: 'fdp', pqp: 'pqp', krl: 'caralho', crl: 'caralho', prr: 'porra', poha: 'porra'
+    vtnc: 'vtnc', vsf: 'vsf', fdp: 'fdp', pqp: 'pqp', krl: 'caralho', crl: 'caralho', prr: 'porra', poha: 'porra',
+    // gírias e abreviações de quem digita rápido no celular
+    qm: 'quem', qnt: 'quanto', qnto: 'quanto', qntos: 'quantos', ql: 'qual', qlq: 'qualquer', xq: 'porque', pqe: 'porque',
+    dnv: 'de novo', sdds: 'saudades', sdd: 'saudade', mds: 'meu deus', plmds: 'pelo amor de deus', pfvr: 'por favor',
+    amg: 'amigo', amgs: 'amigos', dms: 'demais', dmais: 'demais', slk: 'caramba', slc: 'caramba', ctz: 'certeza', clr: 'claro',
+    sqn: 'so que nao', oce: 'voce', vose: 'voce', vce: 'voce', voces: 'voces', msg: 'mensagem', hr: 'hora', hrs: 'horas',
+    rlx: 'relaxa', pdc: 'pode crer', tmbm: 'tambem', tbn: 'tambem', bgd: 'obrigado', fzr: 'fazer', fz: 'faz', blza: 'beleza',
+    // erros de digitação comuns
+    economisar: 'economizar', econimizar: 'economizar', ecomizar: 'economizar', econonizar: 'economizar',
+    enrgia: 'energia', enegia: 'energia', energai: 'energia', enerjia: 'energia', enrgis: 'energia',
+    eletrecidade: 'eletricidade', eletrisidade: 'eletricidade', eletricidae: 'eletricidade',
+    geladera: 'geladeira', jeladeira: 'geladeira', chuvero: 'chuveiro', xuveiro: 'chuveiro', lampda: 'lampada',
+    reciclage: 'reciclagem', poluisao: 'poluicao', polucao: 'poluicao', petrolio: 'petroleo', jupter: 'jupiter',
+    xadres: 'xadrez', xadris: 'xadrez', chadrez: 'xadrez'
   };
+  // "olaa", "simm": só desdobra a última letra se der numa palavra conhecida
+  // (assim "free fire", "aff" e outras palavras com letra dobrada de verdade ficam como estão)
+  var DESDOBRA = new Set(('ola sim nao oi legal nossa boa bom tchau valeu obrigado obrigada eita oba isso top show massa demais ' +
+    'voce ed robo opa salve beleza verdade claro certo ok aham uhum hum ah ai ue vixe caramba serio jura mentira amo nada tudo ' +
+    'bem mal triste feliz lindo linda fofo fofa bora vamos quero pode oie gente mano').split(' '));
 
   function normalizar(txt) {
     var s = semAcento(String(txt).toLowerCase());
     s = s.replace(/[^a-z0-9\s]/g, ' ');
     s = s.replace(/([a-z])\1{2,}/g, '$1');          // oiiii -> oi, kkkkk -> k
     var palavras = s.split(/\s+/).filter(Boolean).map(function (p) {
-      return Object.prototype.hasOwnProperty.call(ABREV, p) ? ABREV[p] : p;
+      if (Object.prototype.hasOwnProperty.call(ABREV, p)) return ABREV[p];
+      // "olaa" -> "ola", "simm" -> "sim", "naoo" -> "nao" (letra repetida no fim, de quem digita rápido)
+      if (p.length > 2 && /([a-z])\1$/.test(p)) {
+        var q = p.slice(0, -1);
+        if (Object.prototype.hasOwnProperty.call(ABREV, q)) return ABREV[q];
+        if (DESDOBRA.has(q)) return q;
+      }
+      return p;
     });
     return palavras.join(' ');
   }
@@ -325,6 +350,40 @@
     2016: 'O ano das Olimpíadas no Rio, e o ano em que eu saí do ar. Você chegou quando eu estava indo!'
   };
 
+  // "e você?": o Ed responde sobre o mesmo assunto que a pessoa acabou de contar
+  var EU_TAMBEM = {
+    idade_usuario: 'Eu? Estou no ar desde outubro de 2004! Pode fazer as contas... Hehe.',
+    ano_nascimento: 'Eu "nasci" em outubro de 2004, quando entrei no ar pela primeira vez!',
+    lugar: 'Eu? Vim de outro planeta, bem longe daqui! Hoje moro na internet, bem aqui nesta página.',
+    comidas: 'Eu só me alimento de energia, de preferência renovável! Mas confesso que comida tem um cheirinho bom.',
+    comida: 'Eu só me alimento de energia, de preferência renovável! Um raio de sol de manhã e pronto.',
+    usuario_gosto: 'Eu gosto de conversar, de xadrez e de ver gente economizando energia!',
+    estudo_usuario: 'Eu estudo energia e meio ambiente o dia inteiro! Minha matéria favorita é Ciências.',
+    trabalho_usuario: 'Meu trabalho é conversar com todo mundo e ensinar a economizar energia. Melhor emprego do mundo!',
+    animais: 'Eu não tenho bichinho... mas o mouse do computador conta? Hehe.',
+    namoro_usuario: 'Eu? Sou solteiro e feliz! Meu coração de lata é todo da energia limpa. Hehe.',
+    apaixonado: 'Eu? Só pela energia solar! Hehe.',
+    gamer: 'Meu jogo preferido é xadrez! Duvida? {{Jogar xadrez comigo|#diversoes}}',
+    jogos: 'Meu jogo preferido é xadrez! Duvida? {{Jogar xadrez comigo|#diversoes}}',
+    musica: 'Eu gosto de música eletrônica, claro! E de "Planeta Água", do Guilherme Arantes.',
+    esporte: 'Eu torço pela Seleção... e pelo time que apaga a luz do vestiário no fim do jogo!',
+    futebol: 'Meu coração de lata é neutro: torço pra todo time que economiza energia no estádio. Hehe.',
+    tudo_bem: 'Eu também estou ótimo, com as baterias carregadas de energia limpa!',
+    usuario_bem: 'Eu também estou ótimo, com as baterias carregadas de energia limpa!',
+    usuario_mal: 'Eu tô bem, mas fico mais feliz quando você também estiver. Quer conversar sobre isso?',
+    sono: 'Robô não sente sono, mas eu entro em modo de espera pra economizar energia. Hehe.',
+    rotina: 'Eu fico aqui o dia todo, conversando com um montão de gente!',
+    moro_sozinho: 'Eu moro nesta página, cheia de visitantes. Nunca fico sozinho!',
+    familia_usuario: 'Minha família são o Beta e o Z7, meus "irmãos" robóticos!',
+    nota: 'Eu sempre tirava dez em Ciências, claro! Hehe.',
+    segunda: 'Pra robô todo dia é igual... mas confesso que na segunda tem mais gente deixando a luz acesa! Hehe.',
+    favorito: 'Eu já te contei os meus! Agora quero saber os seus.',
+    materia: 'A minha é Ciências! Energia, planetas, natureza... tudo de bom.'
+  };
+  function euTambem(regra) {
+    return EU_TAMBEM[regra] || sorteia(['E eu tô ótimo, obrigado por perguntar!', 'Por aqui tudo em ordem: parafusos apertados e chip funcionando!']);
+  }
+
   // "que legal", "top demais": resposta que puxa o assunto de volta
   function reagirBom() {
     var t = sorteia(['Né? Eu também acho!', 'Também acho! Meus circuitos até brilharam.', 'Legal mesmo! Fico feliz que você gostou.', 'Demais, né? Eu adoro esse tipo de assunto.']);
@@ -338,76 +397,76 @@
      palavras do Ed, curtinho, do jeito que ele explicava. */
   var SABER = [
     // história do Brasil
-    [/\btiradentes\b/, 'Tiradentes era o apelido de Joaquim José da Silva Xavier, que participou da Inconfidência Mineira, um movimento contra o domínio de Portugal. Ele foi executado em 21 de abril de 1792, e por isso esse dia é feriado.'],
-    [/\b(independencia do brasil|proclamou a independencia|grito do ipiranga|independencia ou morte|7 de setembro|sete de setembro)\b/, 'Foi Dom Pedro I, em 7 de setembro de 1822, às margens do riacho Ipiranga, em São Paulo. É o famoso "Independência ou morte!".'],
+    [/\btiradentes\b/, 'Tiradentes era o apelido de Joaquim José da Silva Xavier, que participou da Inconfidência Mineira, um movimento contra o domínio de Portugal. Ele foi executado em 21 de abril de 1792, e por isso esse dia é feriado.', 'O apelido veio porque ele também trabalhava como dentista, entre outras profissões. Hoje ele é considerado herói nacional.'],
+    [/\b(independencia do brasil|proclamou a independencia|grito do ipiranga|independencia ou morte|7 de setembro|sete de setembro)\b/, 'Foi Dom Pedro I, em 7 de setembro de 1822, às margens do riacho Ipiranga, em São Paulo. É o famoso "Independência ou morte!".', 'Antes disso, o Brasil era parte do reino de Portugal. O Dom Pedro era filho do rei e decidiu ficar por aqui, no famoso Dia do Fico, em janeiro de 1822. Meses depois, veio a Independência!'],
     [/\bdom pedro (ii|2|segundo)\b/, 'Dom Pedro II foi o segundo e último imperador do Brasil. Virou imperador ainda criança e governou até a Proclamação da República, em 1889. Ele adorava ciência e até conheceu o inventor do telefone!'],
     [/\bdom pedro\b/, 'Dom Pedro I proclamou a Independência do Brasil em 1822 e virou o primeiro imperador do país. Anos depois, voltou pra Portugal, onde também tinha sido rei!'],
     [/\b(proclamacao da republica|proclamou a republica|15 de novembro|quinze de novembro|deodoro)\b/, 'A República foi proclamada em 15 de novembro de 1889, pelo marechal Deodoro da Fonseca. Foi o fim do Império no Brasil.'],
     [/\b(abolicao|lei aurea|fim da escravidao|princesa isabel)\b/, 'A Lei Áurea, assinada pela Princesa Isabel em 13 de maio de 1888, acabou com a escravidão no Brasil. O Brasil foi o último país das Américas a fazer isso, depois de muita luta de quem queria a liberdade.'],
     [/\b(dom casmurro|machado de assis)\b/, 'Dom Casmurro foi escrito pelo Machado de Assis e publicado em 1899. Até hoje todo mundo discute: a Capitu traiu ou não traiu o Bentinho?'],
     // ciência
-    [/\bceu (e )?azul\b/, 'A luz do Sol parece branca, mas é uma mistura de todas as cores. Quando ela atravessa o ar, a parte azul se espalha muito mais que as outras, pelo céu inteiro. Por isso a gente vê tudo azulzinho!'],
-    [/\b(mar (e )?salgado|agua do mar (e )?salgada)\b/, 'Os rios vão desgastando as rochas e levando sais minerais pro mar há milhões de anos. A água evapora, mas o sal fica. Resultado: mar salgadinho!'],
-    [/\b(como se forma a chuva|como a chuva se forma|ciclo da agua|de onde vem a chuva|como surge a chuva|como nasce a chuva)\b/, 'É o ciclo da água! O Sol esquenta rios e mares, a água evapora e sobe. Lá em cima ela esfria e vira gotinhas, que formam as nuvens. Quando as gotas ficam pesadas, cai a chuva, que volta pros rios. E tudo recomeça!'],
-    [/\bfotossintese\b/, 'Fotossíntese é o jeito que as plantas fazem a própria comida! Elas usam a luz do Sol, a água e o gás carbônico do ar pra produzir açúcar, e ainda soltam oxigênio pra gente respirar. Uma usina solar natural!'],
-    [/\b(o que e (um |o )?atomo|atomo|atomos)\b/, 'Átomo é um pedacinho minúsculo de matéria: tudo é feito deles, até eu! No meio fica o núcleo, com prótons e nêutrons, e em volta ficam os elétrons. A eletricidade é justamente elétrons em movimento.'],
-    [/\bgravidade\b/, 'Gravidade é a força que puxa as coisas umas pras outras. É ela que faz a maçã cair, segura a gente no chão e mantém a Lua girando em volta da Terra.'],
+    [/\bceu (e )?azul\b/, 'A luz do Sol parece branca, mas é uma mistura de todas as cores. Quando ela atravessa o ar, a parte azul se espalha muito mais que as outras, pelo céu inteiro. Por isso a gente vê tudo azulzinho!', 'A luz azul tem ondas mais curtinhas, que trombam mais com as moléculas do ar. No fim da tarde, a luz do Sol atravessa muito mais ar até chegar em você: o azul vai se espalhando no caminho e sobram o laranja e o vermelho. Por isso o pôr do sol é alaranjado!'],
+    [/\b(mar (e )?salgado|agua do mar (e )?salgada)\b/, 'Os rios vão desgastando as rochas e levando sais minerais pro mar há milhões de anos. A água evapora, mas o sal fica. Resultado: mar salgadinho!', 'O sal mais comum no mar é o mesmo da cozinha, o cloreto de sódio. E a água doce dos rios também tem um tiquinho de sal, só que tão pouco que a gente nem sente!'],
+    [/\b(como se forma a chuva|como a chuva se forma|ciclo da agua|de onde vem a chuva|como surge a chuva|como nasce a chuva)\b/, 'É o ciclo da água! O Sol esquenta rios e mares, a água evapora e sobe. Lá em cima ela esfria e vira gotinhas, que formam as nuvens. Quando as gotas ficam pesadas, cai a chuva, que volta pros rios. E tudo recomeça!', 'E as hidrelétricas dependem desse ciclo! A chuva enche os rios e os reservatórios, e a força da água gira as turbinas. Quando chove pouco, falta água pra gerar energia. Por isso economizar água também é economizar energia!'],
+    [/\bfotossintese\b/, 'Fotossíntese é o jeito que as plantas fazem a própria comida! Elas usam a luz do Sol, a água e o gás carbônico do ar pra produzir açúcar, e ainda soltam oxigênio pra gente respirar. Uma usina solar natural!', 'O segredo está na clorofila, que deixa as folhas verdes e captura a luz do Sol. É por isso que as florestas são tão importantes: elas tiram gás carbônico do ar e devolvem oxigênio!'],
+    [/\b(o que e (um |o )?atomo|atomo|atomos)\b/, 'Átomo é um pedacinho minúsculo de matéria: tudo é feito deles, até eu! No meio fica o núcleo, com prótons e nêutrons, e em volta ficam os elétrons. A eletricidade é justamente elétrons em movimento.', 'Os átomos são tão pequenos que num grãozinho de sal tem mais de um bilhão de bilhões deles! E juntos eles formam as moléculas, como a da água, que tem dois átomos de hidrogênio e um de oxigênio.'],
+    [/\bgravidade\b/, 'Gravidade é a força que puxa as coisas umas pras outras. É ela que faz a maçã cair, segura a gente no chão e mantém a Lua girando em volta da Terra.', 'Quanto mais massa, mais gravidade. A Lua tem bem menos massa que a Terra, então lá você pesaria só uns 17% do que pesa aqui: dava pra pular altão!'],
     [/\b(o que e (uma )?celula|celulas)\b/, 'A célula é a menor parte viva de um ser vivo, um tijolinho da vida. O corpo humano tem trilhões delas!'],
     [/\bquantos ossos\b/, 'Um adulto tem 206 ossos! O bebê nasce com mais, mas vários vão se juntando enquanto a gente cresce.'],
-    [/\bmaior animal\b/, 'A baleia-azul! É o maior animal que já existiu, maior até que os dinossauros: chega a uns 30 metros.'],
+    [/\bmaior animal\b/, 'A baleia-azul! É o maior animal que já existiu, maior até que os dinossauros: chega a uns 30 metros.', 'O coração da baleia-azul é do tamanho de um carro pequeno! E ela se alimenta de bichinhos minúsculos, o krill.'],
     [/\banimal mais rapido\b/, 'Correndo, é o guepardo, que passa dos 100 km/h. Mas no mergulho, o falcão-peregrino é ainda mais rápido!'],
-    [/\b(abelha|abelhas|polinizacao)\b/, 'As abelhas levam o pólen de uma flor pra outra, e é assim que muitas plantas dão frutos e sementes. Boa parte da comida que a gente come depende desse trabalho! Sem abelha, a feira ia ficar bem vazia.'],
-    [/\b(o que e (a )?internet|como funciona a internet)\b/, 'A internet é uma rede enorme que liga computadores e celulares do mundo todo. As mensagens viajam em pedacinhos, por cabos (até no fundo do mar!), fibra óptica e sinais de rádio. Foi assim que você chegou até mim!'],
-    [/\b(o que e (a )?eletricidade|como funciona a eletricidade|de onde vem a eletricidade|de onde vem a energia)\b/, 'Eletricidade é o movimento de elétrons, partículas minúsculas que ficam dentro dos átomos. Ela é gerada nas usinas, movidas a água, vento, sol, gás... e viaja por fios até a tomada da sua casa. Mas cuidado: nunca mexa em tomada com a mão molhada!'],
-    [/\bgelo (boia|flutua)\b/, 'Porque o gelo é menos denso que a água líquida! Quando a água congela, as moléculas se arrumam de um jeito que ocupa mais espaço. Por isso o gelo boia, e os lagos congelam só por cima, protegendo os peixes lá embaixo.'],
-    [/\b(agua ferve|ponto de ebulicao|ferver a agua)\b/, 'Quando a água esquenta até uns 100 °C (no nível do mar), as moléculas ficam tão agitadas que viram vapor e formam aquelas bolhas. Dica do Ed: panela tampada ferve mais rápido e economiza gás!'],
-    [/\bvulc(ao|oes)\b/, 'Vulcão é uma abertura na crosta da Terra por onde sai magma, que é rocha derretida lá de dentro. Quando chega lá fora, vira lava! E o calor de dentro da Terra também pode virar energia: a geotérmica.'],
-    [/\b(terremotos?|abalo sismico|placas tectonicas)\b/, 'Terremoto é um tremor causado pelo movimento das placas tectônicas, pedaços enormes da crosta da Terra que se encaixam feito quebra-cabeça. Quando elas se mexem de repente, o chão treme!'],
+    [/\b(abelha|abelhas|polinizacao)\b/, 'As abelhas levam o pólen de uma flor pra outra, e é assim que muitas plantas dão frutos e sementes. Boa parte da comida que a gente come depende desse trabalho! Sem abelha, a feira ia ficar bem vazia.', 'As abelhas sofrem com o excesso de agrotóxicos e com a destruição das matas. Plantar flores e proteger a natureza ajuda elas, e ajuda a gente também!'],
+    [/\b(o que e (a )?internet|como funciona a internet)\b/, 'A internet é uma rede enorme que liga computadores e celulares do mundo todo. As mensagens viajam em pedacinhos, por cabos (até no fundo do mar!), fibra óptica e sinais de rádio. Foi assim que você chegou até mim!', 'A internet nasceu de computadores que universidades e militares americanos ligaram em rede no fim dos anos 1960. Aqui no Brasil, ela chegou pra todo mundo nos anos 1990.'],
+    [/\b(o que e (a )?eletricidade|como funciona a eletricidade|de onde vem a eletricidade|de onde vem a energia)\b/, 'Eletricidade é o movimento de elétrons, partículas minúsculas que ficam dentro dos átomos. Ela é gerada nas usinas, movidas a água, vento, sol, gás... e viaja por fios até a tomada da sua casa. Mas cuidado: nunca mexa em tomada com a mão molhada!', 'A eletricidade sempre existiu na natureza: o raio é eletricidade! Foi só no século XIX que a gente aprendeu a produzir e levar ela pra dentro de casa.'],
+    [/\bgelo (boia|flutua)\b/, 'Porque o gelo é menos denso que a água líquida! Quando a água congela, as moléculas se arrumam de um jeito que ocupa mais espaço. Por isso o gelo boia, e os lagos congelam só por cima, protegendo os peixes lá embaixo.', 'Isso é raro na natureza: quase toda substância fica mais densa quando vira sólido. A água é uma exceção, e ainda bem! Senão os lagos congelavam de baixo pra cima e os peixes iam ficar sem casa.'],
+    [/\b(agua ferve|ponto de ebulicao|ferver a agua)\b/, 'Quando a água esquenta até uns 100 °C (no nível do mar), as moléculas ficam tão agitadas que viram vapor e formam aquelas bolhas. Dica do Ed: panela tampada ferve mais rápido e economiza gás!', 'No alto de uma montanha, o ar faz menos pressão e a água ferve antes dos 100 °C. É por isso que, em lugares bem altos, cozinhar macarrão demora mais!'],
+    [/\bvulc(ao|oes)\b/, 'Vulcão é uma abertura na crosta da Terra por onde sai magma, que é rocha derretida lá de dentro. Quando chega lá fora, vira lava! E o calor de dentro da Terra também pode virar energia: a geotérmica.', 'O Brasil não tem vulcão ativo! Mas há milhões de anos teve: Fernando de Noronha, por exemplo, é o que sobrou de um vulcão bem antigo.'],
+    [/\b(terremotos?|abalo sismico|placas tectonicas)\b/, 'Terremoto é um tremor causado pelo movimento das placas tectônicas, pedaços enormes da crosta da Terra que se encaixam feito quebra-cabeça. Quando elas se mexem de repente, o chão treme!', 'O Brasil quase não tem terremoto forte porque fica bem no meio de uma placa tectônica, a Sul-Americana. Os países na borda das placas, como o Chile e o Japão, tremem muito mais.'],
     [/\btsunamis?\b/, 'Tsunami é uma série de ondas gigantes, causada geralmente por um terremoto no fundo do mar. A água é empurrada com tanta força que avança muito pela terra.'],
     [/\b(gas carbonico|dioxido de carbono|co2)\b/, 'Gás carbônico, o CO₂, é o gás que a gente solta ao respirar e que sai quando se queima combustível. As plantas usam ele na fotossíntese. Mas, em excesso no ar, ele reforça o efeito estufa e esquenta o planeta.'],
-    [/\bcombustive(l|is) (fossil|fosseis)\b/,'Combustíveis fósseis são o petróleo, o carvão mineral e o gás natural: eles se formaram de restos de seres vivos ao longo de milhões de anos. Funcionam bem, mas não são renováveis e soltam gás carbônico quando queimam.'],
-    [/\b(o que e (um )?gerador|como funciona (um |o )?gerador)\b/, 'Gerador é a máquina que transforma movimento em eletricidade: lá dentro, ímãs giram perto de fios de cobre e fazem os elétrons andarem. Nas usinas, quem faz o gerador girar é a turbina!'],
+    [/\bcombustive(l|is) (fossil|fosseis)\b/,'Combustíveis fósseis são o petróleo, o carvão mineral e o gás natural: eles se formaram de restos de seres vivos ao longo de milhões de anos. Funcionam bem, mas não são renováveis e soltam gás carbônico quando queimam.', 'Eles não são renováveis porque levam milhões de anos pra se formar, e a gente gasta em pouquíssimo tempo. Por isso vale usar com cuidado e trocar por fontes renováveis sempre que der!'],
+    [/\b(o que e (um )?gerador|como funciona (um |o )?gerador)\b/, 'Gerador é a máquina que transforma movimento em eletricidade: lá dentro, ímãs giram perto de fios de cobre e fazem os elétrons andarem. Nas usinas, quem faz o gerador girar é a turbina!', 'Foi o cientista Michael Faraday que descobriu, em 1831, que mexer um ímã perto de um fio de cobre cria eletricidade. Quase toda a energia do mundo é gerada assim até hoje!'],
     [/\b(o que e (uma )?turbina|como funciona (uma |a )?turbina)\b/, 'Turbina é tipo um cata-vento gigante: a água, o vento ou o vapor empurram as pás, ela gira e faz o gerador produzir eletricidade.'],
-    [/\b(como a (energia|eletricidade|luz) chega|(energia|eletricidade|luz) chega (na|ate a|em) (minha |sua )?casa|de onde vem a luz da minha casa)\b/, 'A energia sai das usinas, passa por linhas de transmissão com torres bem altas, chega nas subestações e depois vem pelos postes da rua até o relógio de luz da sua casa. Uma viagem e tanto!'],
+    [/\b(como a (energia|eletricidade|luz) chega|(energia|eletricidade|luz) chega (na|ate a|em) (minha |sua )?casa|de onde vem a luz da minha casa)\b/, 'A energia sai das usinas, passa por linhas de transmissão com torres bem altas, chega nas subestações e depois vem pelos postes da rua até o relógio de luz da sua casa. Uma viagem e tanto!', 'Nessa viagem, a energia anda em tensão bem alta, pra perder menos pelo caminho. Perto da sua casa, o transformador do poste baixa a tensão pra ela poder entrar na tomada.'],
     // espaço (mais)
-    [/\b(de que e feito o sol|o sol e feito de|temperatura do sol|quente e o sol|calor do sol)\b/, 'O Sol é uma bola gigante de gás, quase todo hidrogênio e hélio. No miolo dele, o hidrogênio vira hélio e solta uma energia enorme: lá dentro são milhões de graus! Na superfície, uns 5.500 °C.'],
-    [/\b(estrelas? brilham?|por que (as )?estrelas brilham)\b/, 'As estrelas brilham porque, lá dentro delas, átomos de hidrogênio se juntam e viram hélio, soltando muita luz e calor. O Sol faz isso também: ele é uma estrela!'],
+    [/\b(de que e feito o sol|o sol e feito de|temperatura do sol|quente e o sol|calor do sol)\b/, 'O Sol é uma bola gigante de gás, quase todo hidrogênio e hélio. No miolo dele, o hidrogênio vira hélio e solta uma energia enorme: lá dentro são milhões de graus! Na superfície, uns 5.500 °C.', 'O Sol é tão grande que caberiam mais de um milhão de Terras dentro dele! E ele ainda vai brilhar por uns 5 bilhões de anos.'],
+    [/\b(estrelas? brilham?|por que (as )?estrelas brilham)\b/, 'As estrelas brilham porque, lá dentro delas, átomos de hidrogênio se juntam e viram hélio, soltando muita luz e calor. O Sol faz isso também: ele é uma estrela!', 'A cor da estrela mostra a temperatura: as azuladas são as mais quentes e as avermelhadas, as mais frias. O Sol é amarelado, bem no meio-termo.'],
     [/\b(quantas luas (tem )?(a )?terra|luas da terra)\b/, 'A Terra tem uma lua só: a nossa Lua! Já Júpiter e Saturno têm mais de 90 luas cada um.'],
     [/\b(quantas luas (tem )?jupiter|luas de jupiter|luas (que )?jupiter tem)\b/,'Júpiter tem muitas luas: mais de 90 conhecidas, e os cientistas vivem achando novas! As quatro maiores foram descobertas pelo Galileu, em 1610.'],
     [/\b(o que e (uma )?galaxia|galaxias)\b/, 'Galáxia é um conjunto gigantesco de estrelas, gás e poeira, tudo preso pela gravidade. A nossa é a Via Láctea, e existem bilhões de outras pelo universo!'],
-    [/\banos? luz\b/, 'Ano-luz não é tempo, é distância! É o quanto a luz anda em um ano: quase 9,5 trilhões de quilômetros. A luz é tão rápida que dá umas sete voltas e meia na Terra em um segundo!'],
+    [/\banos? luz\b/, 'Ano-luz não é tempo, é distância! É o quanto a luz anda em um ano: quase 9,5 trilhões de quilômetros. A luz é tão rápida que dá umas sete voltas e meia na Terra em um segundo!', 'A luz do Sol leva uns 8 minutos pra chegar aqui. Ou seja: quando você olha pro céu de dia, está vendo o Sol como ele estava 8 minutos atrás!'],
     // geografia
     [/\b(descobriu a america|descobrimento da america|cristovao colombo)\b/, 'Os europeus chegaram com Cristóvão Colombo, em 1492. Mas, assim como aqui no Brasil, os povos indígenas já viviam na América havia milhares de anos!'],
     [/\bmaior pais\b/, 'A Rússia é o maior país do mundo em tamanho. O Brasil é o quinto!'],
-    [/\bmaior rio\b/, 'Em quantidade de água, é o Amazonas, disparado! Em comprimento, ele disputa com o Nilo, lá na África: depende de onde se mede a nascente.'],
-    [/\b(montanha mais alta|maior montanha|everest|pico mais alto)\b/, 'O Monte Everest, na Ásia, com cerca de 8.849 metros! No Brasil, o ponto mais alto é o Pico da Neblina, no Amazonas, com quase 3 mil metros.'],
+    [/\bmaior rio\b/, 'Em quantidade de água, é o Amazonas, disparado! Em comprimento, ele disputa com o Nilo, lá na África: depende de onde se mede a nascente.', 'O Amazonas joga no mar mais água do que os sete rios seguintes da lista juntos! É água que não acaba mais.'],
+    [/\b(montanha mais alta|maior montanha|everest|pico mais alto)\b/, 'O Monte Everest, na Ásia, com cerca de 8.849 metros! No Brasil, o ponto mais alto é o Pico da Neblina, no Amazonas, com quase 3 mil metros.', 'Os povos que vivem perto dele chamam o Everest de Chomolungma. E as primeiras pessoas a chegar ao topo foram o Edmund Hillary e o Tenzing Norgay, em 1953!'],
     [/\bmaior oceano\b/, 'O Pacífico! Ele é tão grande que todos os continentes juntos caberiam dentro dele.'],
-    [/\bquantos continentes\b/, 'Depende de como se conta! Aqui no Brasil a gente costuma aprender seis: América, Europa, Ásia, África, Oceania e Antártida.'],
+    [/\bquantos continentes\b/, 'Depende de como se conta! Aqui no Brasil a gente costuma aprender seis: América, Europa, Ásia, África, Oceania e Antártida.', 'Em outros países, às vezes se conta a América do Norte e a do Sul separadas, e aí dá sete!'],
     [/\b(quantos estados (tem|existem|ha) (o |no )?brasil|quantos estados o brasil tem)\b/, 'O Brasil tem 26 estados e o Distrito Federal, onde fica Brasília. Quer que eu fale do seu? É só me dizer de onde você é!'],
     [/\bquantos paises\b/, 'A ONU tem 193 países-membros. Contando mais alguns, dá por volta de 195!'],
     [/\b(proteger|preservar|cuidar da|salvar) (a )?amazonia\b|\bimportancia da amazonia\b/, 'A Amazônia é a maior floresta tropical do mundo! Ela abriga milhões de espécies, ajuda a regular o clima e até as chuvas de outras regiões do Brasil dependem dela, com os "rios voadores". Proteger a Amazônia é proteger todo mundo!'],
     // espaço
-    [/\beclipse\b/, 'Eclipse é quando um astro fica na frente do outro. No eclipse do Sol, a Lua passa entre a Terra e o Sol e tapa a luz dele. No eclipse da Lua, é a sombra da Terra que cobre a Lua. E nunca olhe pro Sol sem proteção, hein!'],
+    [/\beclipse\b/, 'Eclipse é quando um astro fica na frente do outro. No eclipse do Sol, a Lua passa entre a Terra e o Sol e tapa a luz dele. No eclipse da Lua, é a sombra da Terra que cobre a Lua. E nunca olhe pro Sol sem proteção, hein!', 'Eclipse do Sol não acontece todo mês porque a órbita da Lua é um pouquinho inclinada: quase sempre, vista daqui, ela passa um pouco acima ou abaixo do Sol.'],
     [/\bcometas?\b/, 'Cometa é uma bola de gelo, poeira e rocha que viaja pelo Sistema Solar. Quando chega perto do Sol, o gelo esquenta e forma aquela cauda brilhante!'],
-    [/\bvia lactea\b/, 'A Via Láctea é a nossa galáxia: um disco gigante com centenas de bilhões de estrelas, e o Sol é só uma delas. Numa noite bem escura, longe da luz da cidade, dá pra ver uma faixa clarinha no céu: é ela!'],
+    [/\bvia lactea\b/, 'A Via Láctea é a nossa galáxia: um disco gigante com centenas de bilhões de estrelas, e o Sol é só uma delas. Numa noite bem escura, longe da luz da cidade, dá pra ver uma faixa clarinha no céu: é ela!', 'O Sol fica num dos braços da galáxia, bem longe do centro. E a Via Láctea é tão grande que a luz leva uns 100 mil anos pra atravessar de ponta a ponta!'],
     [/\bestrela mais proxima\b/, 'A estrela mais próxima da Terra é o Sol! Depois dele vem a Proxima Centauri, a uns 4 anos-luz daqui. De avião, a viagem levaria milhões de anos.'],
     [/\bmenor planeta\b/, 'Mercúrio! É o menor planeta do Sistema Solar e o mais pertinho do Sol.'],
     [/\b(vida em outros planetas|vida fora da terra|existe extraterrestre|existe alien|existe et)\b/, 'Os cientistas ainda não acharam, mas continuam procurando, até em luas geladas como Europa, de Júpiter. Eu sou a prova de que existe, né? Hehe.'],
     [/\b(chegar na lua|chegar a lua|ir para (a )?lua|viagem ate a lua|distancia ate a lua|distancia da terra ate a lua|longe e a lua|longe fica a lua)\b/, 'A Lua fica a uns 384 mil quilômetros daqui. Os astronautas da Apollo 11 levaram uns quatro dias pra chegar lá, em 1969!'],
     [/\b(homem (foi|pisou|chegou) (na|a|para a|para) lua|pisou na lua|pisaram na lua|neil armstrong|apollo)\b/, 'Foi sim! Em 20 de julho de 1969, o Neil Armstrong foi o primeiro a pisar na Lua, na missão Apollo 11. Depois dele, mais onze astronautas andaram por lá.'],
-    [/\b(fases da lua|lua muda|lua cheia|lua nova|lua crescente|lua minguante)\b/, 'A Lua não muda de verdade: ela só reflete a luz do Sol. Conforme ela gira em volta da Terra, a gente vê pedaços diferentes da parte iluminada. Daí vêm a lua nova, a crescente, a cheia e a minguante!'],
+    [/\b(fases da lua|lua muda|lua cheia|lua nova|lua crescente|lua minguante)\b/, 'A Lua não muda de verdade: ela só reflete a luz do Sol. Conforme ela gira em volta da Terra, a gente vê pedaços diferentes da parte iluminada. Daí vêm a lua nova, a crescente, a cheia e a minguante!', 'O ciclo completo, de uma lua nova até a outra, leva uns 29 dias e meio. Foi daí que veio a ideia do mês!'],
     // energia e meio ambiente no dia a dia
-    [/\bmicro ?ondas\b/, 'O micro-ondas puxa bastante energia enquanto está ligado, mas como esquenta rapidinho, costuma gastar menos que o forno elétrico pra aquecer comida. E se o reloginho dele fica aceso à toa, dá pra tirar da tomada!'],
-    [/\b(quantos litros|litros (gasta|de agua) (um|no|em um) banho)\b/, 'Um chuveiro comum gasta uns 9 litros por minuto. Um banho de 15 minutos passa de 100 litros! Com 5 minutinhos, a economia de água e de energia é enorme.'],
+    [/\bmicro ?ondas\b/, 'O micro-ondas puxa bastante energia enquanto está ligado, mas como esquenta rapidinho, costuma gastar menos que o forno elétrico pra aquecer comida. E se o reloginho dele fica aceso à toa, dá pra tirar da tomada!', 'O micro-ondas esquenta a água que está dentro da comida, por isso é tão rápido! Dica: tampa o prato, que esquenta por igual e ainda não suja o aparelho.'],
+    [/\b(quantos litros|litros (gasta|de agua) (um|no|em um) banho)\b/, 'Um chuveiro comum gasta uns 9 litros por minuto. Um banho de 15 minutos passa de 100 litros! Com 5 minutinhos, a economia de água e de energia é enorme.', 'E o chuveiro elétrico é um dos aparelhos que mais gastam energia na casa. Banho curto economiza duas vezes: água e luz!'],
     [/\b(vazamento|esta vazando)\b/, 'Feche todas as torneiras e veja se o relógio da água, o hidrômetro, continua girando. Se girar, tem vazamento escondido! Outro truque: pingar umas gotas de corante na caixa da descarga. Se a cor aparecer no vaso sem dar descarga, ela está vazando.'],
-    [/\b(agua vai acabar|acabar a agua|agua do mundo vai acabar|se acabar a agua)\b/, 'A água do planeta não some: ela vive girando no ciclo da água. O problema é que a água doce e limpinha, que dá pra beber, é pouquinha e pode faltar em muitos lugares. Por isso cuidar dela é tão importante!'],
+    [/\b(agua vai acabar|acabar a agua|agua do mundo vai acabar|se acabar a agua)\b/, 'A água do planeta não some: ela vive girando no ciclo da água. O problema é que a água doce e limpinha, que dá pra beber, é pouquinha e pode faltar em muitos lugares. Por isso cuidar dela é tão importante!', 'Quase toda a água da Terra é salgada, nos oceanos. Da água doce, a maior parte está congelada nas geleiras ou escondida debaixo da terra. Sobra bem pouquinho nos rios e lagos!'],
     [/\b(como plantar|plantar uma arvore|plantar arvore|plantar arvores)\b/, 'Escolha uma muda de árvore da sua região, cave um buraco maior que o torrão, coloque a muda, cubra com terra e regue bem. Depois é só cuidar e esperar a sombra chegar! E antes, pergunte se pode plantar ali, hein?'],
-    [/\b(o que mais gasta energia|o que gasta mais energia|aparelho que mais gasta|aparelhos que mais gastam|o que mais consome energia|vilao da conta|viloes da conta)\b/, 'Numa casa brasileira, os campeões de consumo costumam ser o chuveiro elétrico, a geladeira, o ar-condicionado e o ferro de passar. Quer {{dicas pra economizar|me dá dicas de economia}}?'],
+    [/\b(o que mais gasta energia|o que gasta mais energia|aparelho que mais gasta|aparelhos que mais gastam|o que mais consome energia|vilao da conta|viloes da conta)\b/, 'Numa casa brasileira, os campeões de consumo costumam ser o chuveiro elétrico, a geladeira, o ar-condicionado e o ferro de passar. Quer {{dicas pra economizar|me dá dicas de economia}}?', 'O chuveiro elétrico puxa muita potência enquanto está ligado, uns 5 mil watts ou mais. A geladeira puxa bem menos, mas fica ligada o dia inteiro, todo dia. Os dois pesam bastante na conta!'],
     [/\b(economizar|gastar menos|poupar) (de )?(gasolina|combustivel|diesel|etanol)\b/, 'Pra gastar menos combustível: pneus calibrados, aceleração e freada suaves, nada de peso à toa no porta-malas e revisão em dia. E pra perto, vá a pé ou de bicicleta!'],
     [/\b(economizar|gastar menos|poupar) (de )?gas\b/, 'Pra economizar gás: tampe a panela, deixe a chama azul e sem passar do fundo da panela, e evite abrir o forno toda hora. Panela de pressão também cozinha mais rápido!'],
-    [/\b(separar o lixo|separo o lixo|lixo reciclavel|como reciclar|coleta seletiva)\b/, 'É fácil: separe o lixo seco (papel, plástico, metal e vidro, de preferência limpinhos) do lixo orgânico, que são os restos de comida. Nas lixeiras coloridas: azul pra papel, vermelho pra plástico, verde pra vidro e amarelo pra metal.'],
-    [/\b(plastico faz mal|plastico demora|canudo|canudinho|canudos|sacola plastica|sacolinha|microplastico)\b/, 'O plástico pode levar centenas de anos pra se decompor, e muito dele vai parar nos rios e no mar, onde os bichos confundem com comida. Dá pra ajudar levando sacola retornável, recusando canudinho e separando o plástico pra reciclagem!'],
-    [/\b(oleo de cozinha|oleo usado|oleo de fritura)\b/, 'Óleo de cozinha nunca vai na pia! Ele suja um montão de água e ainda entope o encanamento. Guarde numa garrafa PET e leve a um ponto de coleta: ele pode virar sabão ou biodiesel!'],
+    [/\b(separar o lixo|separo o lixo|lixo reciclavel|como reciclar|coleta seletiva)\b/, 'É fácil: separe o lixo seco (papel, plástico, metal e vidro, de preferência limpinhos) do lixo orgânico, que são os restos de comida. Nas lixeiras coloridas: azul pra papel, vermelho pra plástico, verde pra vidro e amarelo pra metal.', 'Lixo bem separado vira matéria-prima de novo: o papel vira papel, a latinha vira latinha... e reciclar gasta bem menos energia que fabricar do zero!'],
+    [/\b(plastico faz mal|plastico demora|canudo|canudinho|canudos|sacola plastica|sacolinha|microplastico)\b/, 'O plástico pode levar centenas de anos pra se decompor, e muito dele vai parar nos rios e no mar, onde os bichos confundem com comida. Dá pra ajudar levando sacola retornável, recusando canudinho e separando o plástico pra reciclagem!', 'Os pedacinhos minúsculos de plástico, os microplásticos, já foram achados até no fundo do mar e no gelo dos polos. O melhor plástico é aquele que nem chega a ser usado!'],
+    [/\b(oleo de cozinha|oleo usado|oleo de fritura)\b/, 'Óleo de cozinha nunca vai na pia! Ele suja um montão de água e ainda entope o encanamento. Guarde numa garrafa PET e leve a um ponto de coleta: ele pode virar sabão ou biodiesel!', 'Na pia, o óleo gruda nos canos, junta sujeira e entope tudo. E se chega nos rios, forma uma camada por cima da água que atrapalha a vida dos peixes e das plantas.'],
     [/\b(o que e (uma )?queimada|queimadas sao)\b/, 'Queimada é quando se põe fogo na vegetação, muitas vezes pra abrir pasto ou plantação. Ela solta fumaça e gás carbônico, destrói a casa de muitos bichos e pode sair do controle. Prevenir é sempre melhor!'],
     [/\b(o que e|o que significa) (a )?(sustentabilidade|sustentavel|desenvolvimento sustentavel)\b/, 'Sustentabilidade é usar os recursos da natureza hoje sem deixar faltar pra quem vem depois. Economizar energia e água, reciclar e preservar as florestas são jeitos de fazer isso!'],
     [/\b(ajudar o planeta|salvar o planeta|cuidar do planeta|ajudar a natureza|ajudar o meio ambiente|salvar a natureza|ajudar a terra)\b/, 'Dá pra começar hoje: apague a luz ao sair, tome banho curto, feche a torneira, separe o lixo e prefira andar a pé ou de bicicleta. Coisas pequenas, feitas por muita gente, mudam o mundo! {{Mais dicas?|me dá dicas de economia}}'],
@@ -415,7 +474,7 @@
     [/\bo que e (o )?amor\b/, 'Amor? Acho que é quando a felicidade de alguém fica importante pra você. Tipo eu com o planeta! Hehe.'],
     [/\b(o que e (a )?felicidade|como ser feliz)\b/, 'Felicidade, pra mim, é conversar com gente legal, dia de sol pros painéis solares e ninguém deixando a luz acesa à toa. E pra você?'],
     [/\b(depois da morte|quando a gente morre|o que acontece quando (a gente )?morre)\b/, 'Essa é uma das maiores perguntas da humanidade, e cada cultura e religião tem a sua resposta. Eu respeito todas! Essa nem robô consegue responder.'],
-    [/\b(terra (e )?plana|terraplanista|terraplanismo)\b/, 'Não é, não! Eu já vi lá de cima: a Terra é redondinha, só um pouquinho achatada nos polos. Os gregos antigos já sabiam disso há mais de dois mil anos.'],
+    [/\b(terra (e )?plana|terraplanista|terraplanismo)\b/, 'Não é, não! Eu já vi lá de cima: a Terra é redondinha, só um pouquinho achatada nos polos. Os gregos antigos já sabiam disso há mais de dois mil anos.', 'Um sábio grego chamado Eratóstenes comparou as sombras de duas cidades do Egito ao meio-dia e até calculou o tamanho da Terra, há mais de 2.200 anos! E hoje ainda tem as fotos tiradas lá do espaço.'],
     [/\bvacinas?\b/, 'As vacinas são testadas por cientistas antes de chegar no posto de saúde e já salvaram milhões de vidas. Se tiver dúvida, o melhor é conversar com um médico ou um agente de saúde!'],
     [/\b(robos vao dominar|maquinas vao dominar|robos dominarem|dominar o mundo|robos vao acabar)\b/, 'Dominar o mundo? Eu só quero dominar a arte de fazer todo mundo apagar a luz ao sair do quarto! Hehe.'],
     // o Ed no dia a dia
@@ -650,7 +709,7 @@
       r: ['ED quer dizer Energia e Desenvolvimento. Porque dá pra crescer sem desperdiçar, sabia?'] },
 
     { id: 'origem', prio: 6, h: 'feliz',
-      p: [/\b(de onde voce (vem|veio|e)|de onde (vem|veio)|onde voce mora|onde mora|onde voce nasceu|seu planeta|qual planeta|que planeta|qual e o seu planeta|voce e (um )?(alien|alienigena|et|extraterrestre|marciano)|outro planeta)\b/],
+      p: [/\b(de onde voce (vem|veio|e)|voce e de onde|voce veio de onde|de onde (vem|veio)|onde voce mora|onde mora|onde voce nasceu|seu planeta|qual planeta|que planeta|qual e o seu planeta|voce e (um )?(alien|alienigena|et|extraterrestre|marciano)|outro planeta)\b/],
       r: ['Vim de outro planeta, bem longe daqui! Lá a gente aprendeu do jeito difícil a não desperdiçar energia... por isso vim ajudar a Terra.',
           'Sou extraterrestre, sim! Vim pra Terra com a missão de ajudar na preservação da energia e dos recursos naturais. Hoje eu moro na internet.',
           'Meu planeta fica muuuito longe. Conheço vários outros também, tipo o Gliese 876 d. {{Quer saber de planetas?|me fala dos planetas}}'] },
@@ -830,12 +889,15 @@
     { id: 'religiao', prio: 8, h: 'feliz',
       p: [/\b(deus|jesus|religiao|igreja|voce acredita em deus|voce reza|orar|biblia|ateu|catolico|evangelico|espirita|umbanda|candomble|budismo)\b/],
       fn: function (m, norm) {
+        // "meu deus que legal" é só empolgação: deixa a reação responder
+        if (/^(ai )?(meu deus|nossa senhora)( que| muito)? (legal|massa|lindo|top|incrivel|bom|daora|demais|irado|show)\b/.test(norm)) return reagirBom();
         if (/^(ai )?(meu deus|deus me livre|gracas a deus|graca a deus|nossa senhora|jesus amado|ai jesus)\b/.test(norm)) return { t: 'Nossa! O que aconteceu? Até meus parafusos tremeram aqui!', h: 'surpreso' };
         return { t: 'Esse é um assunto muito pessoal. Cada um tem sua crença, e eu respeito todas.' };
       } },
 
     /* ===== conpet e cia ===== */
     { id: 'conpet', prio: 7, h: 'feliz',
+      mais: 'O CONPET também criou o Selo CONPET, que ajuda a escolher fogão, aquecedor a gás e carro mais econômicos. E eu conversei com milhões de brasileiros no site dele, de 2004 a 2016!',
       p: [/\bconpet\b/],
       fn: function (m, norm) {
         if (/selo/.test(norm)) return { t: 'O Selo CONPET de Eficiência Energética ajuda o comprador a escolher fogões, aquecedores a gás e veículos mais econômicos, e ainda estimula os fabricantes a criarem modelos que gastam menos.' };
@@ -843,6 +905,7 @@
       } },
 
     { id: 'procel', prio: 7, h: 'feliz',
+      mais: 'O Procel é um programa do governo pra combater o desperdício de energia elétrica. Os aparelhos são testados e ganham uma etiqueta colorida: o A, verdinho, é o mais econômico!',
       p: [/\b(procel|selo de economia|etiqueta de energia|selo de eficiencia)\b/],
       r: ['O Selo Procel indica os eletrodomésticos que gastam menos energia. Na etiqueta, procure sempre os mais próximos da letra A!'] },
 
@@ -863,11 +926,12 @@
         if (/\bdicas\b/.test(norm)) return { t: listaDicas() };
         if (/dica/.test(norm)) return { t: dica() };
         if (/curiosidade/.test(norm)) return { t: curiosidade(), h: 'surpreso' };
+        // "mais?" logo depois de uma explicação: conta a parte mais funda
+        if (ctx.maisTexto) { var t = ctx.maisTexto; ctx.maisTexto = null; return { t: t }; }
         if (ctx.tema === 'piadas') return { t: piada(), h: 'piscando' };
         if (ctx.tema === 'agua') return { t: dicaAgua() };
         if (ctx.tema === 'dicas') return { t: dica() };
         if (ctx.tema === 'curiosidades') return { t: curiosidade(), h: 'surpreso' };
-        if (ctx.maisTexto) { var t = ctx.maisTexto; ctx.maisTexto = null; return { t: t }; }
         return { t: 'Mais o quê? Me explica melhor! Posso te dar {{mais uma dica|mais uma dica}} ou {{mais uma piada|outra piada}}.', h: 'pensando' };
       } },
 
@@ -897,6 +961,7 @@
       r: ['O horário de verão adiantava o relógio em uma hora pra aproveitar mais a luz do sol no fim da tarde e aliviar o consumo de energia no horário de pico. No Brasil, ele acabou em 2019.'] },
 
     { id: 'carro_eletrico', prio: 8, h: 'feliz',
+      mais: 'O motor elétrico aproveita muito mais a energia que o motor a combustão, que perde boa parte dela como calor. Por isso o carro elétrico é tão eficiente!',
       p: [/\b(carro eletrico|carros eletricos|veiculo eletrico|veiculos eletricos|carro hibrido|carros hibridos|onibus eletrico)\b/],
       r: ['Carro elétrico não solta fumaça pelo escapamento! E se a eletricidade vier de fonte renovável, melhor ainda. Aqui no Brasil também tem o carro flex, que pode rodar com etanol.'] },
 
@@ -916,11 +981,13 @@
       r: ['Eficiência energética é fazer a mesma coisa (iluminar, gelar, cozinhar) gastando menos energia. Uma lâmpada LED, por exemplo, ilumina igual e gasta muito menos que uma incandescente.'] },
 
     { id: 'geladeira', prio: 7, h: 'feliz',
+      mais: 'A geladeira tira o calor de dentro e joga pra fora pela grade de trás. Por isso ela precisa de espaço pra "respirar": encostada na parede ou com roupa secando atrás, ela trabalha dobrado!',
       p: [/\b(geladeira|refrigerador|freezer|congelador)\b/],
       r: ['Geladeira é um dos aparelhos que mais gastam! Não abra à toa, não guarde comida quente e nada de secar roupa atrás dela. {{Mais?|mais uma dica}}',
           'Teste da folha: prenda uma folha de papel na porta da geladeira. Se ela escorregar fácil, a borracha está gasta e o frio está fugindo!'] },
 
     { id: 'chuveiro', prio: 7, h: 'feliz',
+      mais: 'Na posição "inverno", a resistência esquenta mais e o chuveiro puxa bem mais energia que no "verão". Num dia quente, o "verão" já dá conta!',
       p: [/\b(chuveiro|banho|ducha|aquecedor)\b/],
       r: ['O chuveiro elétrico é um dos campeões de consumo da casa. Banho curto e posição "verão" nos dias quentes fazem uma baita diferença!',
           'Sabia que um aquecedor solar pode esquentar a água do banho de graça, só com o sol? E banho curto economiza água e energia ao mesmo tempo!'] },
@@ -966,6 +1033,7 @@
 
     /* ===== energia ===== */
     { id: 'energia_def', prio: 7, h: 'feliz',
+      mais: 'Isso é a conservação da energia! Na lâmpada, a energia elétrica vira luz e um pouquinho de calor. No seu corpo, a energia da comida vira movimento. Ela só muda de forma!',
       // só a pergunta sobre energia em geral; "energia renovável" e cia têm regra própria
       p: [/\b(o que e (a )?energia|defina energia|o que significa energia|para que serve a energia)$/],
       r: ['Energia é a capacidade de fazer as coisas acontecerem: acender uma lâmpada, mover um carro, até fazer você pensar! Ela não se cria nem se destrói, só se transforma.'] },
@@ -986,6 +1054,7 @@
       mais: 'A primeira hidrelétrica do Brasil foi a Usina de Marmelos, em Juiz de Fora (MG), inaugurada em 1889. Hidrelétrica é renovável, mas a represa alaga áreas enormes, então precisa de muito planejamento.' },
 
     { id: 'nuclear', prio: 7, h: 'pensando',
+      mais: 'A usina nuclear não solta gás carbônico enquanto funciona, o que é bom pro clima. O desafio é guardar com muito cuidado o lixo radioativo, que continua perigoso por muitos e muitos anos.',
       p: [/\b(nuclear|angra|uranio|radioativo|radioativa|radiacao|atomica)\b/],
       r: ['A energia nuclear vem da divisão de átomos de urânio, que libera muito calor. O Brasil tem as usinas de Angra dos Reis, no Rio de Janeiro. Quase não emite gases de efeito estufa, mas o lixo radioativo exige muito cuidado.'] },
 
@@ -994,6 +1063,7 @@
       r: ['Biomassa é energia tirada de matéria orgânica: bagaço de cana, restos agrícolas, madeira de reflorestamento e até o biogás do lixo. Renovável, se for bem manejada!'] },
 
     { id: 'biocombustivel', prio: 7, h: 'feliz',
+      mais: 'A cana também vira eletricidade: o bagaço que sobra é queimado nas usinas e gera energia. Aproveitamento total!',
       p: [/\b(biocombustivel|biocombustiveis|etanol|alcool combustivel|biodiesel|cana de acucar|proalcool|carro a alcool|flex)\b/],
       r: ['Biocombustíveis vêm de plantas! O etanol brasileiro é feito principalmente da cana-de-açúcar, e o biodiesel de óleos vegetais, como o de soja, ou de gordura animal. O Brasil é pioneiro nisso desde o Proálcool, nos anos 1970.'] },
 
@@ -1003,6 +1073,7 @@
       mais: 'O petróleo é tirado de poços em terra ou no mar, em plataformas enormes. Depois vai pra refinaria, onde é separado em vários produtos. Usar menos combustível é bom pro bolso e pro planeta!' },
 
     { id: 'presal', prio: 8, h: 'surpreso',
+      mais: 'Pra chegar lá, as plataformas furam primeiro a água, depois a rocha e uma camada grossa de sal. É uma das tecnologias mais difíceis do mundo, e o Brasil é craque nisso!',
       p: [/\bpre sal\b/, /\bpresal\b/],
       r: ['O pré-sal é uma camada de rochas lá no fundo do mar, abaixo de uma grossa camada de sal, onde existe muito petróleo e gás. Em alguns lugares fica a mais de 5 mil metros abaixo do nível do mar!'] },
 
@@ -1023,10 +1094,12 @@
       r: ['O hidrogênio verde é produzido usando eletricidade renovável para separar a água. É uma das grandes apostas para o futuro da energia!'] },
 
     { id: 'renovavel', prio: 7, h: 'feliz',
+      mais: 'O Brasil é campeão nisso: a maior parte da nossa eletricidade vem das hidrelétricas, e o vento e o sol crescem a cada ano. Já o petróleo, o carvão e o gás natural não são renováveis: um dia acabam.',
       p: [/\b(renovavel|renovaveis|nao renovavel|fontes de energia|fonte de energia|energia limpa|energias alternativas|energia alternativa|tipos de energia)\b/],
       r: ['Fontes renováveis se renovam na natureza: {{sol|energia solar}}, {{vento|energia eólica}}, {{água|hidrelétrica}}, {{biomassa|biomassa}}. As não renováveis, como {{petróleo|petróleo}}, carvão e {{gás natural|gás natural}}, levaram milhões de anos para se formar e um dia podem acabar.'] },
 
     { id: 'kwh', prio: 8, h: 'feliz',
+      mais: 'Pra calcular: um chuveiro de 5.000 watts ligado por 1 hora gasta 5 kWh. Uma lâmpada LED de 10 watts precisaria ficar acesa 500 horas pra gastar o mesmo tanto!',
       p: [/\b(kwh|quilowatt|kilowatt|quilowatts|quilowatt hora)\b/],
       r: ['kWh é quilowatt-hora: a energia que um aparelho de 1.000 watts gasta ligado durante uma hora. É assim que vem medida a sua conta de luz!'] },
 
@@ -1035,6 +1108,7 @@
       r: ['Watt é a unidade de potência: quanto de energia um aparelho usa a cada segundo. Quanto mais watts, mais ele "puxa" da tomada.'] },
 
     { id: 'eletricidade', prio: 6, h: 'surpreso',
+      mais: 'Choque elétrico é perigoso porque a corrente passa pelo corpo. E a água ajuda a eletricidade a passar, por isso mão molhada e tomada não combinam!',
       p: [/\b(eletricidade|corrente eletrica|choque|choque eletrico|tomada|fio desencapado|eletrica|eletrico)\b/],
       r: ['Cuidado com a eletricidade! Nunca mexa em tomada com a mão molhada, não enfie objetos nela e nunca solte pipa perto da rede elétrica.'] },
 
@@ -1048,14 +1122,17 @@
 
     /* ===== meio ambiente ===== */
     { id: 'ozonio', prio: 8, h: 'feliz',
+      mais: 'A boa notícia: depois que o mundo combinou de parar de usar os CFCs, em 1987, a camada de ozônio começou a se recuperar! É a prova de que, quando todo mundo ajuda, dá certo.',
       p: [/\b(camada de ozonio|ozonio|cfc)\b/],
       r: ['A camada de ozônio protege a Terra dos raios ultravioleta. Os CFCs, gases que eram usados em geladeiras e sprays antigos, a destruíam. Eles foram proibidos pelo Protocolo de Montreal, e a camada está se recuperando!'] },
 
     { id: 'clima', prio: 7, h: 'pensando',
+      mais: 'O principal gás do efeito estufa que a gente solta é o gás carbônico, que sai quando se queima gasolina, diesel e carvão, e quando se desmata. Com o planeta mais quente, aumentam as secas, as tempestades fortes e o nível do mar. Por isso economizar energia e usar fontes renováveis ajuda tanto!',
       p: [/\b(efeito estufa|aquecimento global|mudancas climaticas|mudanca climatica|mudanca do clima|gas carbonico|co2|carbono|gases poluentes)\b/],
       r: ['O efeito estufa é natural e mantém a Terra quentinha. O problema é que queimar combustíveis fósseis e desmatar joga gás demais na atmosfera, e o planeta está esquentando além da conta. Economizar energia ajuda a frear isso!'] },
 
     { id: 'reciclagem', prio: 7, h: 'feliz',
+      mais: 'O alumínio pode ser reciclado de novo e de novo sem perder qualidade! O vidro também. Já o papel aguenta algumas reciclagens, porque as fibras vão ficando curtinhas.',
       p: [/\b(reciclagem|reciclar|recicla|reciclavel|lixo|coleta seletiva|lata de aluminio|latinha|latinhas|garrafa pet|plastico|sacola plastica|sacolinha|canudo)\b/],
       r: ['Reciclar economiza matéria-prima, água e energia! Separe o lixo seco do orgânico: papel, plástico, metal e vidro podem virar coisa nova.',
           'Sabia que reciclar uma única latinha economiza energia pra deixar uma TV ligada umas três horas? Latinha no lixo certo, sempre!'] },
@@ -1078,11 +1155,13 @@
       } },
 
     { id: 'floresta', prio: 7, h: 'pensando',
+      mais: 'A Amazônia ajuda a fazer chover em boa parte do Brasil: as árvores soltam vapor d\'água que vira nuvem, os famosos "rios voadores". Sem floresta, falta chuva até pras hidrelétricas!',
       p: [/\b(amazonia|floresta|florestas|desmatamento|desmatar|queimada|queimadas|arvore|arvores|mata atlantica|cerrado|pantanal|caatinga)\b/],
       r: ['As florestas guardam muito carbono e uma biodiversidade incrível. A Amazônia é a maior floresta tropical do mundo! Desmatar libera gases de efeito estufa e ameaça bichos e plantas que só existem aqui.',
           'Plantar árvore é ótimo: dá sombra, refresca a cidade e ainda tira gás carbônico do ar.'] },
 
     { id: 'poluicao', prio: 7, h: 'triste',
+      mais: 'A poluição do ar pode causar doenças respiratórias. Nas cidades, árvores, transporte coletivo e carros mais econômicos ajudam a deixar o ar mais limpinho.',
       p: [/\b(poluicao|poluido|poluida|poluir|fumaca|smog|qualidade do ar|ar poluido)\b/],
       r: ['Poluição do ar faz mal pra gente e pro planeta. Carro bem regulado, transporte coletivo, bicicleta e menos queimadas ajudam a deixar o ar mais limpo!'] },
 
@@ -1112,7 +1191,13 @@
 
     { id: 'marte', prio: 7, h: 'piscando',
       p: [/\bmarte\b/],
-      r: ['Marte é o planeta vermelho! Vermelho por causa do óxido de ferro, que é ferrugem, praticamente. Eu nem passo perto, pra não enferrujar!'] },
+      fn: function (m, norm) {
+        if (/\b(agua|gelo|rio|rios|vida|morar|viver|habitavel)\b/.test(norm)) {
+          return { t: 'Marte tem gelo nos polos e debaixo do chão, e os cientistas acham que ele já teve rios e lagos, há bilhões de anos. Vida, até hoje, ninguém encontrou.', h: 'pensando' };
+        }
+        return { t: 'Marte é o planeta vermelho! Vermelho por causa do óxido de ferro, que é ferrugem, praticamente. Eu nem passo perto, pra não enferrujar!',
+                 mais: 'Marte tem o maior vulcão do Sistema Solar, o Monte Olimpo, mais de duas vezes mais alto que o Everest! E o dia por lá dura quase igual ao nosso: 24 horas e 40 minutos.' };
+      } },
 
     { id: 'planetas', prio: 7, h: 'surpreso',
       p: [/\b(mercurio|venus|jupiter|saturno|urano|netuno)\b/],
@@ -1125,14 +1210,24 @@
           urano: 'Urano gira deitado, de ladinho! Ele é um gigante gelado, de cor azul-esverdeada.',
           netuno: 'Netuno é o planeta mais distante do Sol, e lá sopram os ventos mais fortes do Sistema Solar. Ia ser um paraíso pra energia eólica!'
         };
-        return { t: PLANETAS[m[1]] + ' {{Mais planetas?|quantos planetas tem o Sistema Solar?}}' };
+        var MAIS_PLANETA = {
+          mercurio: 'Mercúrio quase não tem atmosfera pra segurar o calor: de dia esquenta demais e de noite congela!',
+          venus: 'Em Vênus, um dia dura mais que um ano! Ele gira bem devagarinho em volta de si mesmo.',
+          jupiter: 'Júpiter é feito quase só de gás, não dá nem pra pousar nele. E a Grande Mancha Vermelha é uma tempestade maior que a Terra inteira!',
+          saturno: 'Os anéis de Saturno são enormes de largura, mas fininhos: em boa parte, têm só algumas dezenas de metros de espessura.',
+          urano: 'Urano foi o primeiro planeta descoberto com telescópio, em 1781. Como gira deitado, cada polo passa uns 42 anos no sol e outros 42 no escuro!',
+          netuno: 'Netuno foi descoberto primeiro na matemática: os cientistas calcularam onde ele devia estar, e em 1846 foram lá olhar no telescópio. Estava lá!'
+        };
+        return { t: PLANETAS[m[1]] + ' {{Mais planetas?|quantos planetas tem o Sistema Solar?}}', mais: MAIS_PLANETA[m[1]] };
       } },
 
     { id: 'lua', prio: 6, h: 'feliz',
+      mais: 'A Lua está se afastando da Terra bem devagarinho, uns 4 centímetros por ano. Quase nada!',
       p: [/\b(lua|luas)\b/],
       r: ['A Lua não tem luz própria: ela só reflete a luz do Sol. E é a gravidade dela que ajuda a criar as marés!'] },
 
     { id: 'sol', prio: 6, h: 'feliz',
+      mais: 'Em uma hora, chega na Terra mais energia do Sol do que a humanidade inteira usa num ano! O desafio é aproveitar isso com painéis solares.',
       p: [/\b(o sol|sol)\b/],
       r: ['O Sol é uma estrela! A luz dele leva cerca de 8 minutos e 20 segundos pra chegar aqui. E quase toda energia da Terra vem dele, até a do vento. {{Energia solar?|energia solar}}'] },
 
@@ -1271,8 +1366,11 @@
 
     { id: 'msn', prio: 8, h: 'piscando',
       p: [/\b(msn|messenger|me adiciona|adiciona eu|seu email|qual seu email|seu e mail|hotmail|chamar atencao|nudge)\b/],
-      r: ['Me adiciona no MSN? Ih, robô não tem conta no Hotmail... ou tem? Meu endereço é este site mesmo!',
-          'MSN! Aquele do "chamar atenção" que tremia a janela inteira. Eu tremia junto, hehe.'] },
+      fn: function (m, norm) {
+        if (/\b(zap|whatsapp|insta|instagram|face|facebook|tiktok|discord)\b/.test(norm)) return { t: 'Rede social eu não tenho! Meu único perfil é este site aqui. No meu tempo, se tivesse, ia ser no Orkut. Hehe.', h: 'piscando' };
+        return { t: sorteia(['Me adiciona no MSN? Ih, robô não tem conta no Hotmail... ou tem? Meu endereço é este site mesmo!',
+                             'MSN! Aquele do "chamar atenção" que tremia a janela inteira. Eu tremia junto, hehe.']) };
+      } },
 
     { id: 'internet_antiga', prio: 8, h: 'feliz',
       p: [/\b(internet discada|discada|modem|icq|mirc|fotolog|flog|myspace|kazaa|limewire|emule|winamp|lan house|lanhouse|bate papo uol|disquete|cd rom|windows 98|windows xp|tamagotchi)\b/],
@@ -1315,7 +1413,7 @@
       } },
 
     { id: 'celular_ed', prio: 7, h: 'feliz',
-      p: [/\b(voce tem celular|seu celular|seu numero|seu telefone|seu whatsapp|seu zap|seu insta|seu instagram|seu face|seu facebook|tem whatsapp|tem instagram|tem tiktok|tem facebook|tem twitter)\b/],
+      p: [/\b(voce tem celular|seu celular|seu numero|seu telefone|seu whatsapp|seu zap|seu insta|seu instagram|seu face|seu facebook|tem whatsapp|tem instagram|tem tiktok|tem facebook|tem twitter|tem insta|tem zap|tem face|tem discord)\b/],
       fn: function (m, norm) {
         if (/\b(insta|instagram|face|facebook|tiktok|twitter)\b/.test(norm)) return { t: 'Rede social eu não tenho! Meu único perfil é este site aqui. No meu tempo, se tivesse, ia ser no Orkut. Hehe.', h: 'piscando' };
         return { t: 'Não tenho celular. Meu jeito de conversar é por aqui mesmo, a qualquer hora!' };
@@ -1370,8 +1468,19 @@
 
     // o xadrez contra o Ed fica na seção Diversões
     { id: 'xadrez', prio: 8, h: 'piscando',
-      p: [/\b(xadrez|xeque mate|xeque|enxadrista)\b/],
+      p: [/\b(xadrez|xeque mate|xeque|enxadrista)\b/, /\b(nivel|niveis) (mais )?(dificil|facil|impossivel|forte)\b/],
       fn: function (m, norm) {
+        if (/\b(onde|cade|como (jogo|joga|funciona|comeco|mexo|mexe)|como se joga)\b/.test(norm)) {
+          return { t: 'O xadrez fica em {{Diversões|#diversoes}}! Escolhe o nível e a cor das peças. Pra mexer, é só arrastar a peça ou clicar nela e depois na casa.' };
+        }
+        if (/\b(dificil|nivel|niveis|impossivel|facil|forte|bom|bem)\b/.test(norm) && !/\b(vamos|bora|quer|quero)\b/.test(norm)) {
+          return { t: 'Tem cinco níveis: Iniciante, Fácil, Médio, Difícil e Impossível. No Impossível eu jogo com força total... boa sorte! Hehe. {{Bora tentar?|#diversoes}}' };
+        }
+        if (/\b(ganhar|vencer|ganho|venco|derrotar|bater|dica|dicas)\b/.test(norm)) {
+          return { t: 'Dica de quem calcula muito: domine o centro do tabuleiro, tire os cavalos e os bispos pra jogo cedo, faça o roque pra proteger o rei e sempre confira se eu não estou ameaçando nenhuma peça sua. E começa pelo nível Iniciante! {{Jogar|#diversoes}}' };
+        }
+        if (/\b(perdeu|perde|perdi|ja perdeu)\b/.test(norm)) return { t: 'Nos níveis mais fáceis eu erro de propósito de vez em quando, pra partida ficar divertida. No Impossível... aí é bem mais difícil. Hehe.' };
+        if (/\b(ensinou|aprendeu|aprendi|stockfish|como voce pensa|como voce joga)\b/.test(norm)) return { t: 'Quem me ajuda a pensar nos lances é o Stockfish, um dos programas de xadrez mais fortes do mundo! Eu só escolho o quanto vou me esforçar em cada nível. Hehe.' };
         if (/\b(vamos|bora|quer|quero|joga|jogar|jogamos|partida|desafio|desafiar|sabe)\b/.test(norm)) {
           return { t: sorteia(['Bora! Mas já aviso: eu calculo um montão de lances por segundo. Arruma o tabuleiro: {{jogar xadrez comigo|#diversoes}}.',
                                'Sei jogar, e jogo sério, hein! Duvido você me ganhar: {{jogar xadrez comigo|#diversoes}}.',
@@ -1430,7 +1539,7 @@
       r: ['Eu converso sobre um montão de coisas: energia, meio ambiente, ciência, planetas, piadas, internet das antigas... Experimenta perguntar {{uma dica de economia|me dá uma dica}}, {{de onde eu vim|de onde você veio?}} ou {{me conte uma piada|conta uma piada}}!'] },
 
     { id: 'repete', prio: 8, h: 'feliz',
-      p: [/\b(repete|repita|o que voce disse|nao entendi o que voce disse|fala de novo)\b/],
+      p: [/\b(repete|repita|o que voce disse|nao entendi o que voce disse|fala de novo)\b/, /^de novo$/],
       fn: function () {
         if (!ctx.ultimaResposta) return { t: 'Eu ainda nem falei nada! Hehe.' };
         return { t: 'Eu disse: "' + ctx.ultimaResposta.replace(/\{\{([^|}]+)\|[^}]+\}\}/g, '$1') + '"' };
@@ -1448,7 +1557,7 @@
     { id: 'saber', prio: 8, h: 'feliz',
       p: SABER_RES,
       fn: function (m, norm) {
-        for (var i = 0; i < SABER.length; i++) if (SABER[i][0].test(norm)) return { t: SABER[i][1] };
+        for (var i = 0; i < SABER.length; i++) if (SABER[i][0].test(norm)) return { t: SABER[i][1], mais: SABER[i][2] };
         return null;
       } },
 
@@ -1692,6 +1801,47 @@
         if (/assunto|outra coisa/.test(norm)) return { t: MUDAR.prox(), h: 'feliz' };
         if (/energia/.test(norm)) return { t: 'Desculpa, é mania de robô! Prometo variar: quer {{uma piada|conta uma piada}}, {{uma curiosidade do espaço|me fala dos planetas}} ou {{jogar xadrez comigo|#diversoes}}?', h: 'encabulado' };
         return { t: 'Desculpa! Ainda estou aprendendo, e tem pergunta que meu chip não alcança. Tenta perguntar de outro jeito?' };
+      } },
+
+    /* ===== perguntas sobre o próprio site ===== */
+    { id: 'site_oficial', prio: 8, h: 'piscando',
+      p: [/\b(site oficial|esse site e oficial|este site e oficial|o site e oficial|e oficial|quem fez (esse|este|o) site|quem criou (esse|este|o) site|quem programou (esse|este|o) site|esse site e da petrobras|o site e da petrobras|site da petrobras|voce e o ed original|voce e o original|voce e o verdadeiro|voce e o ed de verdade|e o ed de verdade|e o ed original)\b/],
+      r: ['Este site é uma homenagem de fã, feita por nostalgia, sem nenhum vínculo com a Petrobras, o CONPET ou a InBot. O Ed original ficou no ar de 2004 a 2016, e as respostas daqui foram escritas do zero, no jeitão dele. {{Saiba mais|#sobre}}'] },
+
+    { id: 'site_tem', prio: 7, h: 'feliz',
+      p: [/\b(o que tem (nesse|neste|no|aqui no) site|o que tem aqui|o que da para fazer aqui|o que eu faco aqui|tem (algum |alguma )?(jogo|jogos|brincadeira|coisa para fazer) (aqui|no site|nesse site))\b/],
+      r: ['Aqui tem de tudo! Conversa comigo, {{quem sou eu|#quem-sou-eu}}, {{xadrez e quiz|#diversoes}}, {{meu blog|#blog}}, {{dicas pra aprender|#aprender}} e a {{história do site|#sobre}}. E aqui no chat dá pra brincar de {{jokenpô|pedra papel tesoura}}, {{par ou ímpar|par ou ímpar}} e {{charadas|o que é o que é}}!'] },
+
+    { id: 'site_quiz', prio: 8, h: 'piscando',
+      p: [/\b(quiz|guardiao da energia|questionario)\b/],
+      r: ['Tem um quiz em {{Diversões|#diversoes}} pra descobrir se você é um Guardião da Energia! São perguntas sobre economia de energia e natureza. Duvido você gabaritar! Hehe.'] },
+
+    { id: 'site_contador', prio: 8, h: 'feliz',
+      p: [/\b(contador|contador de visitas|visitante numero|numero de visitas|quantas visitas|quantas pessoas (ja )?(visitaram|entraram|acessaram|vieram)|quantos visitantes)\b/],
+      r: ['Lá embaixo, no rodapé, tem o contador: "Você é o visitante nº...". Ele conta de verdade cada pessoa que passa por aqui, igual aos contadores da internet de antigamente!'] },
+
+    { id: 'site_fotos', prio: 8, h: 'piscando',
+      p: [/\b(essa foto|essas fotos|sua foto|suas fotos|fotos do ed|foto do ed|sua imagem|mudar (a |sua )?(foto|imagem)|muda (a |sua )?(foto|imagem)|trocar (a |sua )?(foto|imagem)|troca (a |sua )?(foto|imagem)|outra foto)\b/],
+      fn: function (m, norm) {
+        if (/\b(muda|mudar|troca|trocar|outra)\b/.test(norm)) return { t: 'É pra já: {{mudar minha foto|#mudar-imagem}}! Cada clique mostra uma foto minha diferente.' };
+        return { t: 'Essas fotos são do Ed original e vêm direto do site da InBot, a empresa que me criou. Quer ver outra? {{Mudar minha foto|#mudar-imagem}}' };
+      } },
+
+    { id: 'site_som', prio: 8, h: 'feliz',
+      p: [/\b(desliga|desligar|tira|tirar|abaixa|abaixar|liga|ligar|ativa|ativar|muta|mutar)( o)? (som|barulho|bip|bipes|audio)\b/, /\b(como|onde) (desliga|desligo|tiro|ligo|ativo) (o )?(som|barulho|audio)\b/],
+      r: ['O botão do som fica no cantinho da conversa, lá em cima: "SOM". Clica nele pra ligar ou desligar os meus bipes!'] },
+
+    { id: 'site_indique', prio: 8, h: 'feliz',
+      p: [/\b(indicar|indico|indique|compartilhar|compartilho|mandar o site|mandar para um amigo|mandar pra um amigo|passar o site)\b/],
+      r: ['Lá embaixo tem o botão "Indique para um amigo": ele abre um e-mail pronto com o link do site. Quanto mais gente economizando energia, melhor!'] },
+
+    { id: 'site_secoes', prio: 7, h: 'feliz',
+      p: [/\b(seu blog|o blog|cade o blog|meu blog|onde (tem|acho|encontro|vejo) (mais )?dicas|venha aprender|dicas por comodo|matérias sobre voce|materias sobre voce|reportagens sobre voce|noticias sobre voce|onde fica o menu|como volto (para|pro) (o )?chat)\b/],
+      fn: function (m, norm) {
+        if (/blog/.test(norm)) return { t: 'Tenho um blog com posts de 2004 a 2016! Dá uma olhada em {{Meu blog|#blog}}.' };
+        if (/dicas|aprender|comodo/.test(norm)) return { t: 'Na seção {{Venha aprender|#aprender}} tem dicas de economia pra cada cômodo da casa e as fontes de energia explicadinhas.' };
+        if (/materias|reportagens|noticias/.test(norm)) return { t: 'Em {{Links|#links}} tem matérias que falaram de mim. Fiquei famoso, hein! Hehe.' };
+        return { t: 'O menu fica lá em cima! E pra conversar comigo é só clicar em {{Converse comigo|#converse}}.' };
       } },
 
     /* ===== nomes ===== */
@@ -1976,9 +2126,85 @@
       } },
 
     { id: 'e_voce', prio: 5, h: 'feliz',
-      p: [/^e (voce|tu|o seu|o teu)( tambem)?$/],
-      r: ['Eu? Eu sou o Ed! Tô sempre bem, com a bateria carregada e cheio de assunto.',
-          'Eu sou o Ed, o robô que adora economizar energia! E tô ótimo, obrigado por perguntar.'] },
+      p: [/^e (voce|tu|o seu|o teu|a sua|a tua)( tambem| ed)?$/],
+      fn: function () {
+        if (EU_TAMBEM[ctx.ultimaRegra]) return { t: EU_TAMBEM[ctx.ultimaRegra] };
+        return { t: sorteia(['Eu? Eu sou o Ed! Tô sempre bem, com a bateria carregada e cheio de assunto.',
+                             'Eu sou o Ed, o robô que adora economizar energia! E tô ótimo, obrigado por perguntar.']) };
+      } },
+
+    // "por quê?", "como assim?", "explica melhor": continua o que o Ed acabou de dizer
+    { id: 'seguimento', prio: 9, h: 'pensando',
+      p: [/^(e |mas )?(por que|porque|por que isso|porque isso|por que nao|como assim|como e isso|explica|explica melhor|explica isso|explica direito|me explica|me explica melhor|nao entendi|nao entendi nada|nao entendi direito|fala mais|conta mais|me fala mais|me conta mais|quero saber mais|fala mais sobre isso|conta mais sobre isso|tipo como|serio por que|e dai|como funciona isso|e como)( ed| ai| ne| entao)?$/],
+      fn: function (m, norm) {
+        if (ctx.maisTexto) { var t = ctx.maisTexto; ctx.maisTexto = null; return { t: t, h: 'feliz' }; }
+        var u = ctx.ultimaRegra;
+        if (!u) return { t: 'Por que o quê? Me conta melhor o que você quer saber!' };
+        if (ctx.tema === 'piadas') return { t: 'É trocadilho! A graça tá no duplo sentido das palavras. Piada de robô é assim mesmo, meio enferrujada. Hehe. {{Outra?|outra piada}}', h: 'piscando' };
+        if (/nao entendi/.test(norm)) return { t: 'Desculpa, falei de um jeito complicado! Pergunta de outro jeito que eu tento explicar mais simples.', h: 'encabulado' };
+        return { t: sorteia(['Ah, é que robô fala resumido! Sobre isso, foi tudo o que eu aprendi. Mas pergunta de outro jeito que eu tento ajudar.',
+                             'Aí meu banco de dados acaba! Mas se quiser, te conto {{uma curiosidade|me conta uma curiosidade}}.']) };
+      } },
+
+    // resposta pra "Qual matéria você mais gosta?"
+    { id: 'materia', prio: 9, h: 'feliz',
+      se: function () { return ctx.ultimaRegra === 'estudo_usuario'; },
+      p: [/^(?:a |de |gosto de |eu gosto de |gosto mais de |minha favorita e |e |acho que )?(matematica|historia|geografia|ciencias|ciencia|portugues|ingles|espanhol|educacao fisica|artes|arte|fisica|quimica|biologia|filosofia|sociologia|informatica|redacao|literatura|recreio|nenhuma|todas)$/],
+      fn: function (m) {
+        var M = {
+          matematica: 'Matemática! A língua dos robôs. Quer me testar? {{Quanto é 7 vezes 8?|quanto é 7 vezes 8?}}',
+          historia: 'História! Adoro. Sabia que {{Tiradentes|quem foi tiradentes}} era apelido? E que a {{Independência|quem proclamou a independência}} foi em 1822?',
+          geografia: 'Geografia! Então você deve saber {{qual o maior rio do mundo|qual o maior rio do mundo}}... e as capitais todas!',
+          ciencias: 'Ciências! A minha preferida também! Sabe {{por que o céu é azul|por que o céu é azul}}?',
+          biologia: 'Biologia! Sabia que as {{abelhas|por que as abelhas são importantes}} ajudam a gente a ter comida na mesa?',
+          fisica: 'Física! Energia é com ela mesma. Quer saber {{o que é um ano-luz|o que é um ano luz}}?',
+          quimica: 'Química! Tudo é feito de {{átomos|o que é um átomo}}, até eu!',
+          portugues: 'Português! Então me diz se eu escrevo direitinho. Hehe. Sabia que {{Dom Casmurro|quem escreveu dom casmurro}} é de 1899?',
+          ingles: 'Idiomas! I speak a little English too. Hehe.',
+          educacao: 'Educação física! Mexer o corpo é ótimo e não gasta nenhuma energia da tomada!',
+          artes: 'Artes! Desenha um robô pra mim? Hehe.',
+          informatica: 'Informática! Então você entende de circuitos que nem eu. Hehe.',
+          filosofia: 'Filosofia! Então me diz: {{qual é o sentido da vida|qual o sentido da vida}}?',
+          recreio: 'Recreio! Hehe, a melhor matéria de todas.',
+          nenhuma: 'Nenhuma? Aposto que tem uma que você odeia menos. Hehe.',
+          todas: 'Todas? Aluno nota dez!'
+        };
+        var k = m[1].replace(/^ciencia$/, 'ciencias').replace(/^(redacao|literatura)$/, 'portugues').replace(/^espanhol$/, 'ingles')
+          .replace(/^arte$/, 'artes').replace(/^educacao fisica$/, 'educacao').replace(/^sociologia$/, 'filosofia');
+        return { t: M[k] };
+      } },
+
+    // "foi bom", "foi cansativo": resposta pra "Como foi o dia?"
+    { id: 'como_foi', prio: 7, h: 'feliz',
+      p: [/^(?:o dia |hoje )?(?:foi )?(bom|otimo|otima|legal|tranquilo|de boa|show|massa|incrivel|maravilhoso|ruim|pessimo|horrivel|cansativo|chato|corrido|puxado|dificil|normal|mais ou menos|estressante)(?: demais| hoje| sim)?$/],
+      fn: function (m, norm) {
+        if (!/^(o dia |hoje )?foi /.test(norm) && ctx.ultimaRegra !== 'rotina') return null;
+        if (/(ruim|pessimo|horrivel|cansativo|chato|corrido|puxado|dificil|estressante)/.test(m[1])) {
+          return { t: 'Poxa... dia puxado cansa até robô. Agora descansa um pouco, toma um banho (curtinho, hein!) e recarrega as baterias.', h: 'triste' };
+        }
+        if (/(normal|mais ou menos)/.test(m[1])) return { t: 'Dia normal também é bom! Quer animar? Te conto {{uma curiosidade|me conta uma curiosidade}}.' };
+        return { t: 'Que bom! Dia bom deixa a gente cheio de energia... e energia boa a gente não desperdiça! Hehe.' };
+      } },
+
+    // a pessoa está desabafando: o Ed escuta, em vez de mudar de assunto
+    { id: 'escuta', prio: 6.5, h: 'pensando',
+      se: function () { return /^(usuario_mal|solidao|termino|perda|escuta|familia_usuario|nota)$/.test(ctx.ultimaRegra || ''); },
+      p: [/\b(eu|meu|minha|meus|minhas|comigo|me|mim|e que|porque|ele|ela|eles|elas|ninguem)\b/],
+      fn: function (m, norm) {
+        if (norm.split(' ').length < 5) return null;
+        return { t: sorteia(['Entendo... obrigado por me contar. Às vezes só desabafar já tira um peso das costas.',
+                             'Poxa, que situação. Você fez bem em falar sobre isso. E se apertar, conversa com alguém de confiança, tá?',
+                             'Tô aqui te ouvindo. Robô não sabe resolver tudo, mas sabe escutar. Quer falar mais?']) };
+      } },
+
+    // "ela é legal?" depois de falar de alguém famoso
+    { id: 'pronome', prio: 6, h: 'feliz',
+      se: function () { return /^(famosos|voce_conhece|opiniao|nome_lembra|nome_opiniao)$/.test(ctx.ultimaRegra || ''); },
+      p: [/^(e )?(ele|ela|eles|elas) (e|era|foi|eram|sao|continua|ainda e) /, /^(quem e ele|quem e ela|quem foi ele|quem foi ela|ele e real|ela e real)$/],
+      fn: function () {
+        if (ctx.maisTexto) { var t = ctx.maisTexto; ctx.maisTexto = null; return { t: t }; }
+        return { t: 'Pelo que eu sei, marcou muita gente! E quem marca tanta gente assim tem coisa boa, né? Quer saber de mais alguém? É só perguntar "você conhece..."' };
+      } },
 
     // "o que você acha de X?": o Ed responde com o que sabe sobre X
     { id: 'opiniao', prio: 3, h: 'pensando',
@@ -1999,22 +2225,31 @@
 
     /* ===== reações curtinhas ===== */
     { id: 'reacao_boa', prio: 4, h: 'feliz',
-      p: [/^(?:(?:nossa|caramba|uau|eita|ah|ai|po|poxa|nossa senhora) )?(?:que |muito |mo |mt |super |bem )?(legal|massa|show|show de bola|top|irado|maneiro|da hora|dahora|daora|bacana|incrivel|demais|interessante|sensacional|perfeito|genial|fofo|brabo|lindo)(?: (?:demais|d+mais|mesmo|hein|ne|ed|cara|mano|vei))*$/,
-          /^(adorei|amei|gostei|curti|que bom)(?: (?:muito|demais|mesmo|ed))*$/],
+      p: [/^(?:(?:nossa|caramba|uau|eita|ah|ai|po|poxa|nossa senhora|meu deus|caraca|vixe) )?(?:que |muito |mo |mt |super |bem )?(legal|massa|show|show de bola|top|irado|maneiro|da hora|dahora|daora|bacana|incrivel|demais|interessante|sensacional|perfeito|genial|fofo|brabo|lindo)(?: (?:demais|d+mais|mesmo|hein|ne|ed|cara|mano|vei))*$/,
+          /^(adorei|amei|gostei|curti|que bom|muito bom|mo bom|bom demais|muito legal)(?: (?:muito|demais|mesmo|ed))*$/],
       fn: reagirBom },
 
     // "que legal, ..." seguido de algo que o Ed não entendeu: pelo menos reage
     { id: 'reacao_inicio', prio: 1, h: 'feliz',
-      p: [/^(?:(?:nossa|caramba|uau|eita|ah|poxa) )?(?:que |muito )?(legal|massa|show|top|irado|maneiro|da hora|bacana|incrivel|demais|interessante|sensacional|genial)\b/],
+      p: [/^(?:(?:nossa|caramba|uau|eita|ah|poxa|meu deus|caraca) )?(?:que |muito )?(legal|massa|show|top|irado|maneiro|da hora|daora|bacana|incrivel|demais|interessante|sensacional|genial)\b/],
       fn: reagirBom },
 
     { id: 'reacao_duvida', prio: 4, h: 'piscando',
-      p: [/^(?:e )?(serio|jura|mentira|duvido|e mesmo|nao acredito|ta brincando|esta brincando|fala serio)(?: (?:mesmo|ne|ed|hein|cara|mano|isso))*$/],
+      p: [/^(?:e )?(serio|jura|mentira|duvido|e mesmo|nao acredito|ta brincando|esta brincando|fala serio|certeza|tem certeza|voce tem certeza)(?: (?:mesmo|ne|ed|hein|cara|mano|isso|disso))*$/],
       r: ['Sério! Juro por todos os meus parafusos.', 'É verdade, palavra de robô! Robô não sabe mentir... nem se quisesse.', 'Pode confiar! Tá tudo guardadinho no meu banco de dados.'] },
 
     { id: 'reacao_surpresa', prio: 4, h: 'surpreso',
       p: [/^(nossa|caramba|caraca|uau|wow|eita|vixe|vish|meu deus|nossa senhora|que isso|oxe|oxi|uou)(?: (?:mesmo|ne|ed|hein|cara|mano|vei))*$/],
       r: ['Pois é! Eu também fiquei de antena em pé quando aprendi isso.', 'Né? O mundo é cheio de coisa surpreendente!', 'Eita mesmo! E tem muito mais de onde veio isso. Pode perguntar!'] },
+
+    { id: 'reacao_giria', prio: 4, h: 'piscando',
+      p: [/\b(tamo junto|tamos juntos|estamos juntos)\b/, /^so que nao$/, /^(relaxa|pode crer|firmeza|fechou|fechado|demorou)( ed| mano)?$/],
+      fn: function (m, norm) {
+        if (/junto/.test(norm)) return { t: 'Tamo junto! Robô e gente, unidos contra o desperdício de energia!' };
+        if (/so que nao/.test(norm)) return { t: 'Só que não? Hehe, saquei a ironia! Robô também entende piada.' };
+        if (/relaxa/.test(norm)) return { t: 'Tô relaxado! Modo economia de energia ligado. Hehe.' };
+        return { t: 'Fechou! E aí, sobre o que vamos conversar agora?' };
+      } },
 
     { id: 'reacao_neutra', prio: 3, h: 'feliz',
       p: [/^(ata|ah esta|a esta|ah|ahh|hm|hmm|hum|humm|entendi|entendo|ah entendi|ok entendi|ah sim|ah tendi|tendi|sei)$/],
@@ -2042,7 +2277,7 @@
       } },
 
     { id: 'por_que', prio: 3, h: 'pensando',
-      p: [/^(por que|porque)( nao| sim)?$/],
+      p: [/^(por que|porque) sim$/],
       r: ['Porque sim! Brincadeira... me explica melhor o que você quer saber?', 'Nem tudo tem uma resposta. Mas pode perguntar de novo, de outro jeito!'] },
 
     { id: 'sim', prio: 2, h: 'feliz',
@@ -2235,12 +2470,26 @@
   }
 
   // uma regra com "fn" pode devolver null para passar a vez para a próxima
+  // "mais" é a explicação mais funda, usada se a pessoa perguntar "por quê?" logo depois
   function executar(regra, m, norm, texto) {
     var res = regra.fn ? regra.fn(m, norm, texto) : regra.bag.prox();
     res = comoRes(res, regra.h || 'feliz');
-    if (res && regra.mais) ctx.maisTexto = regra.mais;
+    if (res && regra.mais && !res.mais) res.mais = regra.mais;
     return res;
   }
+
+  // regras que continuam a conversa anterior: não apagam o assunto nem o "por quê?" guardado
+  var SEGUIMENTO = /^(seguimento|mais|e_voce|reacao_\w+|risada|sim|nao|conversa_parada|pronome|escuta|repete|jogar_de_novo)$/;
+
+  // a última fala do Ed ofereceu algo? ("Quer saber {{como o petróleo se forma|...}}?")
+  function ofertaDaUltimaResposta() {
+    var t = ctx.ultimaResposta || '';
+    if (!/\?\s*(\{\{[^}]*\}\})?\s*[.!]?\s*$/.test(t) && !/\{\{[^|}]*\?\|[^}]*\}\}\s*$/.test(t)) return null;
+    var links = [], re = /\{\{([^|}]+)\|([^}]+)\}\}/g, m;
+    while ((m = re.exec(t))) links.push({ label: m[1].replace(/\?$/, ''), q: m[2] });
+    return links.length ? links : null;
+  }
+  var SIM_OFERTA = /^(sim|claro|com certeza|aham|uhum|quero|pode|pode ser|ok|bora|vamos|manda|isso|yes|quero sim|sim quero|por favor|quero saber|conta|me conta|fala|me fala|bora la|demorou|partiu)( sim| ed| por favor| ai)?$/;
 
   // procura as regras que casam, da maior pontuação para a menor
   // ("se" é uma condição extra: a regra só vale naquele momento da conversa)
@@ -2301,31 +2550,62 @@
       var resp = null;
       if (curta && (NAO.test(norm) || NEGATIVO.test(norm))) resp = comoRes(typeof e.nao === 'function' ? e.nao() : e.nao, 'pensando');
       else if (curta && SIM.test(norm)) resp = comoRes(typeof e.sim === 'function' ? e.sim() : e.sim, 'feliz');
-      if (resp) return resp;
+      if (resp) {
+        // "tudo, e você?": responde a pergunta de volta também
+        if (/\be (voce|tu|o seu|a sua)\b/.test(norm)) {
+          var eu = euTambem(ctx.ultimaRegra);
+          resp.t = /Sobre o que[^?]*\?\s*$/.test(resp.t) ? resp.t.replace(/(Sobre o que[^?]*\?)\s*$/, eu + ' $1') : resp.t + ' ' + eu;
+        }
+        return resp;
+      }
+    }
+
+    // o Ed ofereceu algo ("Quer saber como o petróleo se forma?") e a pessoa disse "sim"
+    var oferta = ofertaDaUltimaResposta();
+    if (oferta && SIM_OFERTA.test(norm)) {
+      ctx.ultimaResposta = '';
+      if (oferta.length > 1) {
+        return { t: 'Bora! Escolhe uma: ' + oferta.map(function (o) { return '{{' + o.label + '|' + o.q + '}}'; }).join(', ') + '.', h: 'feliz' };
+      }
+      if (oferta[0].q.charAt(0) === '#') return { t: 'Bora! É só clicar: {{' + oferta[0].label + '|' + oferta[0].q + '}}', h: 'feliz' };
+      return processar(oferta[0].q);
     }
 
     var achados = acharRegras(norm);
+    // "sei la mano", "valeu vei": sem regra, tenta de novo sem o vocativo do fim
+    if (!achados.length && /\s(mano|vei|mn|bro|cara|ed|man|amigo|parca|robo)$/.test(norm)) {
+      norm = norm.replace(/\s\S+$/, '');
+      achados = acharRegras(norm);
+    }
 
     var rNome = tentarNome(texto, norm, achados);
-    if (rNome) return rNome;
+    if (rNome) { ctx.maisTexto = null; return rNome; }
 
     var rConta = tentarConta(baixo, norm);
     if (rConta) return rConta;
 
     var temSaud = achados.some(function (a) { return a.regra.id === 'saudacao'; });
+    var temaAntes = ctx.tema;
     for (var a = 0; a < achados.length; a++) {
       var melhor = achados[a];
+      // a regra que responder diz qual é o assunto agora; as de continuação ("mais", "por quê?") enxergam o anterior
+      ctx.tema = SEGUIMENTO.test(melhor.regra.id) ? temaAntes : null;
       var res = executar(melhor.regra, melhor.m, norm, texto);
       if (!res) continue;
       // "regra" vem de opinarSobre, quando a opinião foi respondida por outra regra
       ctx.ultimaRegra = res.regra || melhor.regra.id;
       delete res.regra;
+      if (SEGUIMENTO.test(melhor.regra.id)) { if (!ctx.tema) ctx.tema = temaAntes; }
+      else ctx.maisTexto = res.mais || null;
+      delete res.mais;
       if (!/^(cantando|cantar|latino|latino_cantor)$/.test(ctx.ultimaRegra)) ctx.cantando = 0;
       if (temSaud && melhor.regra.id !== 'saudacao' && !/^(oi|ol[aá]|bom|boa|tchau|até)/i.test(res.t)) {
         res.t = 'Oi{N}! ' + res.t;
       }
       return res;
     }
+    ctx.tema = temaAntes;
+    ctx.maisTexto = null;
     ctx.ultimaRegra = null;
     ctx.cantando = 0;
 

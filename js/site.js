@@ -23,16 +23,20 @@
   Ed.montar($('#ed-retrato'));
   var moldura = $('.moldura');
 
-  /* ---------------- céu estrelado ---------------- */
+  /* ---------------- bolhas subindo pelo céu ---------------- */
   (function () {
-    var ceu = $('#estrelas'), frag = document.createDocumentFragment();
-    for (var i = 0; i < 70; i++) {
-      var s = document.createElement('span');
-      s.className = 'estrela' + (Math.random() < 0.16 ? ' grande' : '');
-      s.style.left = (Math.random() * 100).toFixed(2) + '%';
-      s.style.top = (Math.random() * 100).toFixed(2) + '%';
-      s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-      frag.appendChild(s);
+    var ceu = $('#bolhas'), frag = document.createDocumentFragment();
+    if (!ceu) return;
+    for (var i = 0; i < 22; i++) {
+      var b = document.createElement('span');
+      var tam = Math.round(14 + Math.pow(Math.random(), 1.8) * 70);
+      b.className = 'bolha' + (Math.random() < 0.3 ? ' verde' : '');
+      b.style.width = b.style.height = tam + 'px';
+      b.style.left = (Math.random() * 100).toFixed(2) + '%';
+      b.style.setProperty('--t', (14 + Math.random() * 16).toFixed(1) + 's');
+      b.style.setProperty('--d', (-Math.random() * 30).toFixed(1) + 's');
+      b.style.setProperty('--x', Math.round(-50 + Math.random() * 100) + 'px');
+      frag.appendChild(b);
     }
     ceu.appendChild(frag);
   })();

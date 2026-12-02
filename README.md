@@ -2,7 +2,7 @@
 
 Lembra do **Robô Ed**? O robozinho que conversava com a internet brasileira de 2004 a 2016 no site do CONPET, dava dica de economia de energia e travava quando a gente xingava ele?
 
-Este projeto recria o site dele com a estética de internet de antigamente: fundo azul estrelado, menu com fonte pixelada, contador de visitas, letreiro de dicas e o aviso "melhor visualizado em 1024x768".
+Este projeto recria o site dele com a cara da internet de antigamente, no estilo *Frutiger Aero* daquela época: céu azul com nuvens, morrinhos verdes, bolhas subindo, painéis de vidro, botões de gel brilhando, contador de visitas, letreiro de dicas e o aviso "melhor visualizado em 1024x768".
 
 ### ▶ [Converse com o Ed agora: guuzribeiro.github.io/roboed](https://guuzribeiro.github.io/roboed/)
 

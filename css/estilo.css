@@ -1,8 +1,8 @@
 /* =========================================================
    Robô Ed — homenagem de fã
    Estilo "Frutiger Aero", a cara da internet de 2006 a 2012:
-   papel de parede de morro verde e céu azul, bolhas subindo,
-   painéis de vidro e botões com brilho de água.
+   papel de parede de morro verde e céu azul, painéis de vidro
+   e botões com brilho de água.
    ========================================================= */
 
 :root {
@@ -49,31 +49,6 @@ body {
 
 a { color: var(--ed-azul); }
 button { font-family: inherit; }
-
-/* ---------------- bolhas subindo pelo céu ---------------- */
-.bolhas { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bolha {
-  position: absolute;
-  bottom: -90px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 27%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 22%),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .04) 0 52%, rgba(170, 228, 255, .32) 74%, rgba(255, 255, 255, .75) 100%);
-  box-shadow: 0 0 10px rgba(255, 255, 255, .25);
-  animation: subir var(--t, 18s) linear var(--d, 0s) infinite;
-}
-.bolha.verde {
-  background:
-    radial-gradient(circle at 32% 27%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 22%),
-    radial-gradient(circle at 50% 50%, rgba(220, 255, 170, .08) 0 50%, rgba(150, 230, 80, .38) 74%, rgba(240, 255, 210, .8) 100%);
-}
-@keyframes subir {
-  0% { transform: translate(0, 0); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate(var(--x, 30px), -60vh); }
-  92% { opacity: .9; }
-  100% { transform: translate(0, -122vh); opacity: 0; }
-}
 
 /* ---------------- barra de dicas (marquee) ---------------- */
 .ticker {
@@ -954,7 +929,6 @@ button { font-family: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .ed-corpo, .falando .ed-cabeca, .helice, .ticker-texto, .humor-travado .ed-cabeca { animation: none !important; }
-  .bolhas { display: none; }
 }
 
 /* =========================================================

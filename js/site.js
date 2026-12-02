@@ -23,24 +23,6 @@
   Ed.montar($('#ed-retrato'));
   var moldura = $('.moldura');
 
-  /* ---------------- bolhas subindo pelo céu ---------------- */
-  (function () {
-    var ceu = $('#bolhas'), frag = document.createDocumentFragment();
-    if (!ceu) return;
-    for (var i = 0; i < 22; i++) {
-      var b = document.createElement('span');
-      var tam = Math.round(14 + Math.pow(Math.random(), 1.8) * 70);
-      b.className = 'bolha' + (Math.random() < 0.3 ? ' verde' : '');
-      b.style.width = b.style.height = tam + 'px';
-      b.style.left = (Math.random() * 100).toFixed(2) + '%';
-      b.style.setProperty('--t', (14 + Math.random() * 16).toFixed(1) + 's');
-      b.style.setProperty('--d', (-Math.random() * 30).toFixed(1) + 's');
-      b.style.setProperty('--x', Math.round(-50 + Math.random() * 100) + 'px');
-      frag.appendChild(b);
-    }
-    ceu.appendChild(frag);
-  })();
-
   /* ---------------- seu papel de parede ----------------
      Rodando o site no seu computador, se existir fundo/fundo.jpg (ou .png,
      .jpeg, .webp), ele vira o papel de parede. Serve pra usar o do Windows

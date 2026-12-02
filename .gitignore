@@ -2,6 +2,10 @@
 fotos/*
 !fotos/LEIA-ME.txt
 
+# Papel de parede próprio (o do Windows Vista, por exemplo): só no seu computador
+fundo/*
+!fundo/LEIA-ME.txt
+
 # Configurações locais de editor/ferramentas
 .claude/
 .vscode/

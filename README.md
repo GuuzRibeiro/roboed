@@ -2,7 +2,7 @@
 
 Lembra do **Robô Ed**? O robozinho que conversava com a internet brasileira de 2004 a 2016 no site do CONPET, dava dica de economia de energia e travava quando a gente xingava ele?
 
-Este projeto recria o site dele com a cara da internet de antigamente, no estilo *Frutiger Aero* daquela época: céu azul com nuvens, morrinhos verdes, bolhas subindo, painéis de vidro, botões de gel brilhando, contador de visitas, letreiro de dicas e o aviso "melhor visualizado em 1024x768".
+Este projeto recria o site dele com a cara da internet de antigamente, no estilo *Frutiger Aero* daquela época: papel de parede de morro verde e céu azul, bolhas subindo, painéis de vidro, botões de gel brilhando, contador de visitas, letreiro de dicas e o aviso "melhor visualizado em 1024x768".
 
 ### ▶ [Converse com o Ed agora: guuzribeiro.github.io/roboed](https://guuzribeiro.github.io/roboed/)
 
@@ -96,8 +96,16 @@ js/nomes.js       o que o Ed sabe sobre nomes, lugares e famosos
 js/cerebro.js     o cérebro: regras, respostas e memória
 js/xadrez.js      o xadrez: regras, tabuleiro, motor reserva e a ponte com o Stockfish
 js/site.js        liga tudo: chat, menu, xadrez, quiz, contador
+img/              o papel de parede (foto livre do Wikimedia Commons)
 fotos/            suas fotos do Ed, opcionais (só no seu computador, veja abaixo)
+fundo/            seu papel de parede, opcional (só no seu computador)
 ```
+
+## Papel de parede
+
+O fundo do site é uma foto de verdade: [Collina verde del Valdarno superiore](https://commons.wikimedia.org/wiki/File:Collina_verde_del_Valdarno_superiore.jpg), de PROPOLI87, tirada do Wikimedia Commons sob a licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR). Ela fica em `img/fundo-colina.jpg`.
+
+Quer o papel de parede do Windows Vista de verdade? Ele é da Microsoft, então não pode ir pro GitHub. Mas, rodando o site no seu computador, salve a imagem como `fundo/fundo.jpg` (ou `.png`) e ela aparece no lugar da foto do morro. A pasta `fundo/` está no `.gitignore`.
 
 ## As fotos do Ed
 

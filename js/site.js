@@ -41,6 +41,27 @@
     ceu.appendChild(frag);
   })();
 
+  /* ---------------- seu papel de parede ----------------
+     Rodando o site no seu computador, se existir fundo/fundo.jpg (ou .png,
+     .jpeg, .webp), ele vira o papel de parede. Serve pra usar o do Windows
+     Vista, que é da Microsoft e por isso não vai pro GitHub. */
+  (function () {
+    var el = $('#fundo');
+    var local = location.protocol === 'file:' || /^(localhost|127.0.0.1|[::1])$/.test(location.hostname);
+    if (!el || !local) return;
+    var nomes = ['fundo/fundo.jpg', 'fundo/fundo.png', 'fundo/fundo.jpeg', 'fundo/fundo.webp'];
+    (function tentar(i) {
+      if (i >= nomes.length) return;
+      var im = new Image();
+      im.onload = function () {
+        el.style.backgroundImage = 'url("' + im.src + '")';
+        el.style.backgroundPosition = 'center';
+      };
+      im.onerror = function () { tentar(i + 1); };
+      im.src = nomes[i];
+    })(0);
+  })();
+
   /* ---------------- letreiro de dicas ---------------- */
   (function () {
     var t = embaralhar(Cerebro.todasAsDicas()).join('   ★   ');
@@ -363,7 +384,7 @@
     mostrar('------');   // enquanto carrega
     var rota = (local ? 'get/' : 'hit/') + CHAVE;
     var pare = window.AbortController ? new AbortController() : null;
-    var relogio = setTimeout(function () { if (pare) pare.abort(); }, 7000);
+    var relogio = setTimeout(function () { if (pare) pare.abort(); }, 15000);   // o contador às vezes demora pra acordar
     fetch(CONTADOR + rota, { cache: 'no-store', signal: pare ? pare.signal : undefined })
       .then(function (r) {
         if (r.status === 404) return { value: 0 };   // ninguém contou ainda

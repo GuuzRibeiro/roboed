@@ -1,7 +1,7 @@
 /* =========================================================
    Robô Ed — homenagem de fã
    Estilo "Frutiger Aero", a cara da internet de 2006 a 2012:
-   céu azul com nuvens, morrinhos verdes, bolhas subindo,
+   papel de parede de morro verde e céu azul, bolhas subindo,
    painéis de vidro e botões com brilho de água.
    ========================================================= */
 
@@ -35,43 +35,16 @@ body {
   font-size: 13.5px;
   line-height: 1.45;
   overflow-x: hidden;
-  background-color: #6cc6f5;
-  background-image:
-    /* sol estourando no canto */
-    radial-gradient(circle at 6% -4%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .45) 9%, rgba(255, 255, 255, 0) 26%),
-    /* nuvens */
-    radial-gradient(ellipse 15% 5% at 7% 22%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 8% 6% at 10% 19%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 18% 5% at 18% 14%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 16% 5% at 93% 34%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 8% 6% at 90% 31%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 18% 5% at 84% 12%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 14% 4% at 5% 55%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 14% 4% at 96% 62%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
-    /* céu */
-    linear-gradient(180deg, #0659b8 0%, #1f8be0 24%, #5bbcf5 50%, #b6e6ff 74%, #eefaff 100%);
-  background-attachment: fixed;
+  background: #4fb3f2;
 }
-/* faixas de luz (os "swooshes") */
-body::before {
-  content: '';
+/* papel de parede: foto de verdade (morro verde, céu azul), parada atrás de tudo.
+   Fica num elemento fixo, e não no body, porque assim funciona no celular também. */
+.fundo {
   position: fixed;
   inset: 0;
   z-index: -2;
+  background: #4fb3f2 url("../img/fundo-colina.jpg") center 70% / cover no-repeat;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 140% 70% at 50% 128%, transparent 62%, rgba(255, 255, 255, .42) 63.2%, rgba(255, 255, 255, 0) 67%),
-    radial-gradient(ellipse 160% 80% at 30% 135%, transparent 64%, rgba(190, 255, 120, .3) 65%, rgba(255, 255, 255, 0) 68.5%);
-}
-/* morrinhos verdes lá embaixo */
-body::after {
-  content: '';
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: min(28vh, 240px);
-  z-index: -1;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23b4f06a'/%3E%3Cstop offset='1' stop-color='%234aa526'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2390dc48'/%3E%3Cstop offset='1' stop-color='%232c8216'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 120 C 220 40 470 42 720 108 S 1180 70 1440 96 V240 H0Z' fill='url(%23a)'/%3E%3Cpath d='M0 120 C 220 40 470 42 720 108 S 1180 70 1440 96' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3'/%3E%3Cpath d='M0 188 C 300 118 640 132 930 178 S 1300 150 1440 166 V240 H0Z' fill='url(%23b)'/%3E%3Cpath d='M0 188 C 300 118 640 132 930 178 S 1300 150 1440 166' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='2'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
 }
 
 a { color: var(--ed-azul); }
@@ -582,6 +555,7 @@ button { font-family: inherit; }
   backdrop-filter: blur(8px);
 }
 .rodape p { margin: 6px 0; }
+.rodape a { color: #d6f3ff; }
 .rodape-pequeno { font-size: 11px; color: #f0faff; }
 .contador { font-size: 13px; color: #fff; }
 .contador .digito {
@@ -999,7 +973,6 @@ button { font-family: inherit; }
   .painel::after { width: 100%; height: 200px; }
   .ticker { margin: 12px 8px 0; }
   .rodape { margin: 12px 8px 24px; padding: 10px 12px; }
-  body::after { height: 140px; }
   .menu a { font-size: 12.5px; white-space: normal; padding: 3px 6px; }
   .titulo-pagina { grid-column: 1 / -1; grid-row: 3; font-size: 21px; margin: 10px 0 8px; }
   .painel { grid-template-columns: 1fr; padding: 10px; gap: 10px; }

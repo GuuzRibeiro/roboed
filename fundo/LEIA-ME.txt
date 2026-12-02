@@ -1,0 +1,16 @@
+SEU PAPEL DE PAREDE (opcional)
+==============================
+
+Normalmente o fundo do site é a foto de um morro verde com céu azul
+(img/fundo-colina.jpg), que tem licença livre. Não precisa colocar nada aqui.
+
+Quer o papel de parede do Windows Vista (ou qualquer outro) de verdade?
+Quando o site roda no seu computador, salve a imagem nesta pasta com o nome:
+
+  fundo.jpg   (também pode ser fundo.png, fundo.jpeg ou fundo.webp)
+
+Ela aparece no lugar da foto do morro.
+
+Os papéis de parede do Windows são da Microsoft, por isso não podem ir para
+o GitHub. Tudo o que estiver nesta pasta (menos este arquivo) fica só no seu
+computador: a pasta está no .gitignore.

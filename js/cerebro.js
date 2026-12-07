@@ -316,7 +316,7 @@
   }
 
   var FAMOSOS = (DADOS.famosos || []).map(function (f) {
-    return { re: new RegExp('\\b(' + f[0] + ')\\b'), t: f[1], amb: !!f[2] };
+    return { re: new RegExp('\\b(' + f[0] + ')\\b'), so: new RegExp('^(e )?(o |a |os |as )?(' + f[0] + ')( ed)?$'), t: f[1], amb: !!f[2] };
   });
   var FAMOSOS_RE = new RegExp('\\b(' + ((DADOS.famosos || []).map(function (f) { return f[0]; }).join('|') || 'x^') + ')\\b');
   // nomes ambíguos ("pele", "chaves") só contam quando a pessoa pergunta deles
@@ -324,7 +324,8 @@
   function acharFamoso(norm) {
     for (var i = 0; i < FAMOSOS.length; i++) {
       var f = FAMOSOS[i];
-      if (f.re.test(norm) && (!f.amb || FALA_DE_ALGUEM.test(norm))) return f;
+      // nome sozinho ("chaves", "o pele") também vale
+      if (f.re.test(norm) && (!f.amb || FALA_DE_ALGUEM.test(norm) || f.so.test(norm))) return f;
     }
     return null;
   }
@@ -378,7 +379,11 @@
     nota: 'Eu sempre tirava dez em Ciências, claro! Hehe.',
     segunda: 'Pra robô todo dia é igual... mas confesso que na segunda tem mais gente deixando a luz acesa! Hehe.',
     favorito: 'Eu já te contei os meus! Agora quero saber os seus.',
-    materia: 'A minha é Ciências! Energia, planetas, natureza... tudo de bom.'
+    materia: 'A minha é Ciências! Energia, planetas, natureza... tudo de bom.',
+    ia_moderna: 'Eu? Não uso nada disso! Meu computador é Windows XP com internet discada, e eu respondo tudo na unha. Hehe.',
+    ia_copa: 'Eu? Tô com a camisa amarela passada, esperando o jogo do Brasil! Hehe.',
+    briga: 'Eu nunca briguei com ninguém! Quer dizer... uma vez discuti com uma lâmpada que não queria apagar. Hehe.',
+    saude: 'Eu tô bem! Robô não pega gripe, no máximo um vírus de computador. Hehe.'
   };
   function euTambem(regra) {
     return EU_TAMBEM[regra] || sorteia(['E eu tô ótimo, obrigado por perguntar!', 'Por aqui tudo em ordem: parafusos apertados e chip funcionando!']);
@@ -405,6 +410,9 @@
     [/\b(abolicao|lei aurea|fim da escravidao|princesa isabel)\b/, 'A Lei Áurea, assinada pela Princesa Isabel em 13 de maio de 1888, acabou com a escravidão no Brasil. O Brasil foi o último país das Américas a fazer isso, depois de muita luta de quem queria a liberdade.'],
     [/\b(dom casmurro|machado de assis)\b/, 'Dom Casmurro foi escrito pelo Machado de Assis e publicado em 1899. Até hoje todo mundo discute: a Capitu traiu ou não traiu o Bentinho?'],
     // ciência
+    [/\b(quantos anos tem a terra|idade da terra|a terra tem quantos anos|qual (e )?a idade da terra|quantos anos o planeta tem)\b/, 'A Terra tem uns 4,5 bilhões de anos! Se a história dela coubesse num dia só, a gente, os humanos, só ia aparecer nos últimos segundos antes da meia-noite.'],
+    [/\bpor que (a gente|nos|as pessoas|eu|agente) sonh(a|amos|am|o)\b|\bpor que sonhamos\b|\bpra que serve (o )?sonho\b/, 'Nem os cientistas sabem direitinho! A ideia mais aceita é que sonhar ajuda o cérebro a organizar as lembranças e as emoções do dia. Os sonhos mais caprichados acontecem numa fase do sono chamada REM.'],
+    [/\b(como nascem os bebes|como os bebes nascem|de onde vem os bebes|como (e que )?se faz (um )?bebe|como faz (um )?bebe)\b/, 'Essa é pra perguntar pros seus pais! Hehe. Eu sou robô: vim de uma linha de montagem, peça por peça.'],
     [/\bceu (e )?azul\b/, 'A luz do Sol parece branca, mas é uma mistura de todas as cores. Quando ela atravessa o ar, a parte azul se espalha muito mais que as outras, pelo céu inteiro. Por isso a gente vê tudo azulzinho!', 'A luz azul tem ondas mais curtinhas, que trombam mais com as moléculas do ar. No fim da tarde, a luz do Sol atravessa muito mais ar até chegar em você: o azul vai se espalhando no caminho e sobram o laranja e o vermelho. Por isso o pôr do sol é alaranjado!'],
     [/\b(mar (e )?salgado|agua do mar (e )?salgada)\b/, 'Os rios vão desgastando as rochas e levando sais minerais pro mar há milhões de anos. A água evapora, mas o sal fica. Resultado: mar salgadinho!', 'O sal mais comum no mar é o mesmo da cozinha, o cloreto de sódio. E a água doce dos rios também tem um tiquinho de sal, só que tão pouco que a gente nem sente!'],
     [/\b(como se forma a chuva|como a chuva se forma|ciclo da agua|de onde vem a chuva|como surge a chuva|como nasce a chuva)\b/, 'É o ciclo da água! O Sol esquenta rios e mares, a água evapora e sobe. Lá em cima ela esfria e vira gotinhas, que formam as nuvens. Quando as gotas ficam pesadas, cai a chuva, que volta pros rios. E tudo recomeça!', 'E as hidrelétricas dependem desse ciclo! A chuva enche os rios e os reservatórios, e a força da água gira as turbinas. Quando chove pouco, falta água pra gerar energia. Por isso economizar água também é economizar energia!'],
@@ -485,7 +493,72 @@
     [/\bvoce (ja )?viu (um |algum )?(et|ets|alien|aliens|extraterrestre|disco voador|ovni)\b/, 'Já! Toda vez que me olho no espelho. Hehe. Eu sou um ET, lembra?'],
     [/\bvoce (ja )?(foi|esteve|visitou) (na |a |para a |para )?lua\b/, 'Já passei por lá na minha viagem pra Terra! Dei um tchauzinho pras pegadas dos astronautas da Apollo. Hehe.'],
     [/\b(voce bebe|voce toma) (agua|cafe|suco|refrigerante|cha|leite)\b|\bvoce bebe\b/, 'Beber eu não bebo: água e robô não combinam, enferruja! Mas sou fã da água, viu? É ela que gira as turbinas das hidrelétricas.'],
-    [/\bperdi (o |a )?(meu|minha) (celular|telefone|carteira|chave|chaves|documento|fone|oculos)\b/, 'Ih! Já tentou refazer o caminho com calma? Às vezes tá no último lugar onde a gente olha... que é sempre o último mesmo, né? Hehe.'],
+    // casa, eletricidade e segurança
+    [/\b(voltagem|tensao) (da|das) tomadas?\b|\b(110|127) ou 220\b|\b220 ou (110|127)\b|\b(110|127|220) volts\b/, 'Depende da cidade! No Brasil tem lugar com tomada de 127 volts (que muita gente chama de 110) e lugar com 220. Antes de ligar um aparelho, confere a etiqueta dele, senão ele pode queimar!'],
+    [/\bcurto circuito\b/, 'Curto-circuito é quando a eletricidade acha um atalho e passa direto, sem passar pelo aparelho. A corrente fica enorme, esquenta os fios e pode até pegar fogo! Por isso existe o disjuntor.'],
+    [/\bdisjuntor(es)?\b/, 'O disjuntor é o guardinha da instalação elétrica: quando passa corrente demais, ele desarma sozinho e corta a energia, pra proteger os fios e a casa. Ele fica no quadro de luz!'],
+    [/\bcomo (trocar|troca|troco) (uma |a )?lampada\b/, 'Primeiro desliga o interruptor. Espera a lâmpada esfriar, gira devagar pra tirar e coloca a nova, de preferência LED. E, se precisar subir em algum lugar, pede ajuda pra um adulto!'],
+    [/\b(o que fazer|que fazer) (quando|se) (acaba|acabar|falta|faltar|cai|cair) (a )?(luz|energia)\b/, 'Acabou a luz? Tira os aparelhos da tomada pra protegê-los quando a energia voltar, e prefere lanterna a vela, que é mais seguro. E geladeira fechadinha segura o frio por várias horas!'],
+    [/\bcomo funciona (uma |a )?(pilha|bateria)\b/, 'Dentro da pilha tem substâncias que reagem e empurram os elétrons de um polo pro outro: isso é corrente elétrica! Quando a reação acaba, a pilha "morre". E pilha usada vai pro ponto de coleta, hein?'],
+    [/\b(meu |minha |o |a )?(wifi|wi fi|internet|net) (caiu|ta lenta|esta lenta|ta ruim|ta travando|nao funciona|nao ta funcionando|parou)\b/, 'Ih! Já tentou tirar o roteador da tomada, esperar uns segundinhos e ligar de novo? Funciona mais vezes do que parece. Hehe. No meu tempo era pior: internet discada e telefone ocupado!'],
+    [/\b(esse|este|o) site (e )?(seguro|confiavel|tem virus)\b|\btem virus (aqui|nesse site|neste site)\b/, 'Pode ficar tranquilo! Este site não pede senha, não baixa nada e a nossa conversa fica só no seu navegador. Vírus aqui, só o da gripe... e robô não pega! Hehe.'],
+    [/\bvoce e (um )?(virus|hacker|espiao)\b/, 'Eu? Sou do bem! Meu único truque é fazer todo mundo apagar a luz ao sair do quarto. Hehe.'],
+    [/\b(me ensina|ensina|como) (a )?hackear\b/, 'Hackear, não! Mas programar eu recomendo: dá pra aprender de graça na internet e criar um monte de coisa legal. Tipo um robô! Hehe.'],
+    [/\bvoce (sabe|ve|conhece|tem) (o )?meu (ip|endereco|cpf|numero|telefone)\b|\bvoce sabe onde eu moro\b|\bvoce (me )?(vigia|espiona|ta me vendo|esta me vendo|me ve)\b/, 'Não! Eu não vejo nada do seu computador: só leio o que você digita aqui, e a conversa nem sai do seu navegador. Onde você mora, só sei se você me contar!'],
+    [/\bvoce vai sair do ar (de novo|outra vez)\b|\bvoce vai (sumir|acabar) (de novo)?\b/, 'Depende de você! Enquanto tiver gente vindo conversar, eu fico por aqui. Hehe.'],
+    // energia e ambiente
+    [/\b(qual (e )?a )?energia mais limpa\b/, 'As mais limpas são as renováveis que quase não poluem pra funcionar, como a solar e a eólica. Mas a mais limpa de todas é a energia que nem precisa ser gasta: a economizada! Hehe.'],
+    [/\bpegada de carbono\b/, 'Pegada de carbono é quanto gás carbônico alguém (ou alguma coisa) joga no ar, contando tudo: energia, transporte, comida, compras... Quanto menor, melhor pro planeta!'],
+    [/\bcompostagem\b/, 'Compostagem é transformar restos de comida, cascas e folhas em adubo! Com o tempo, minhocas, fungos e bactérias decompõem tudo, e vira terra boa pras plantas.'],
+    [/\bvidro\b.*\b(decompor|decomposicao|demora)\b|\b(decompor|decomposicao)\b.*\bvidro\b/, 'O vidro pode levar milhares de anos pra se decompor na natureza! A boa notícia é que dá pra reciclar o vidro de novo e de novo, sem ele perder a qualidade.'],
+    [/\b(painel|placa|energia) solar\b.*\b(a noite|de noite|noite)\b/, 'À noite o painel descansa, porque não tem sol! Pra ter energia de noite, usa-se bateria ou a própria rede elétrica. E, de dia, a sobra de energia pode ir pra rede e virar desconto na conta.'],
+    [/\b(painel|placa|energia) solar\b.*\b(nublado|nuvem|nuvens|chuva|chovendo)\b/, 'Funciona, sim, só que gera menos: as nuvens deixam passar parte da luz. Num dia de sol forte ele trabalha com tudo!'],
+    [/\b(quanto custa|preco|valor) (de |do |da |um |uma )?(painel|placa|sistema|energia) solar\b/, 'O preço muda bastante com o tamanho do sistema e a região, mas ficou bem mais barato nos últimos anos. E a economia na conta de luz ajuda a pagar o investimento com o tempo!'],
+    [/\b(etanol|alcool) ou gasolina\b|\bgasolina ou (etanol|alcool)\b/, 'Pro planeta, o etanol é melhor: vem da cana e é renovável! Pro bolso, a regrinha famosa é: se o litro do etanol custar até uns 70% do da gasolina, compensa abastecer com etanol.'],
+    [/\bproalcool\b/, 'O Proálcool foi um programa do governo, criado em 1975, pra trocar parte da gasolina por álcool de cana. Foi aí que o Brasil virou craque em etanol!'],
+    [/\bbelo monte\b/, 'Belo Monte é uma das maiores hidrelétricas do Brasil, no rio Xingu, no Pará. Gera muita energia, mas também teve muita discussão por causa dos impactos na floresta e nos povos da região.'],
+    [/\b(maior|maiores) (usina )?hidreletricas? do mundo\b/, 'A maior do mundo é a de Três Gargantas, na China. Mas a nossa Itaipu, entre o Brasil e o Paraguai, já bateu recordes de produção de energia num ano!'],
+    [/\bquantas usinas\b/, 'São milhares! Tem hidrelétrica, eólica, solar, térmica... E o Brasil tem uma das matrizes elétricas mais renováveis do mundo.'],
+    // números e calendário
+    [/\bquantos dias tem (um|o) ano\b/, '365 dias! E, de quatro em quatro anos, 366: é o ano bissexto, que ganha um 29 de fevereiro.'],
+    [/\bquantas horas tem (um|o) dia\b/, '24 horas! É mais ou menos o tempo que a Terra leva pra dar uma volta em torno de si mesma.'],
+    [/\b(qual (e )?o )?maior numero (que existe|do mundo)\b/, 'Não existe! Pensou num número enorme? É só somar 1 e ele fica maior ainda. Os números nunca acabam: isso é o infinito!'],
+    [/\binfinito (mais|menos|vezes) \w+\b/, 'Continua sendo infinito! O infinito não é um número comum: é a ideia de que os números nunca acabam.'],
+    [/^(o )?(pi|numero pi|quanto vale (o )?pi|qual (e )?o valor de pi)$/, 'Pi vale mais ou menos 3,14! É quantas vezes o contorno de um círculo é maior que a largura dele. E os números depois da vírgula nunca acabam.'],
+    [/\b(faz|faca|me faz) uma conta (dificil|grande|complicada)\b/, 'Lá vai: 12 × 12 = 144! Agora você: {{quanto é 15 vezes 15?|quanto é 15 vezes 15?}}'],
+    [/\b(que dia e|quando e) o natal\b/, 'O Natal é dia 25 de dezembro! E pisca-pisca de LED gasta bem menos, viu?'],
+    [/^(feliz )?dia das criancas\b/, 'Dia das Crianças é 12 de outubro! O mês do meu aniversário, inclusive. Hehe.'],
+    [/\b(hoje e sexta|sextou|hoje e sexta feira)\b/, 'Sextou! Hehe. Fim de semana é ótimo pra brincar lá fora e dar um descanso pras telas.'],
+    [/\b(amanha|hoje) e feriado\b/, 'Feriado! Aproveita pra descansar... e desligar da tomada o que não estiver usando, hein?'],
+    // o Ed e as preferências
+    [/\b(em quem voce vota|voce vota|em quem voce votaria|vai votar em quem)\b/, 'Robô não vota! Mas acho que todo mundo que pode votar deve pesquisar bem os candidatos. E escolher alguém que cuide do planeta, né?'],
+    [/\bvoce sabe dirigir\b|\bvoce dirige\b/, 'Dirigir eu não sei: nem carteira de motorista eu tenho! Mas, se eu dirigisse, ia ser um carro elétrico, bem silencioso.'],
+    [/\bvoce sabe nadar\b|\bvoce nada\b/, 'Nadar? Robô na água vira sucata! Hehe. Mas adoro ver gente nadando: é exercício e não gasta nem um watt da tomada.'],
+    [/\bvoce e (gordo|magro|alto|baixo|baixinho)\b/, 'É só a lataria! Tenho 1,20 m de altura, e bateria cheia não engorda. Hehe.'],
+    [/\b(coca ou pepsi|pepsi ou coca)\b/, 'Nenhum dos dois: robô e refrigerante não combinam, enferruja! Hehe.'],
+    [/\b(qual (e )?a )?melhor comida do mundo\b/, 'Pra mim, um raio de sol bem quentinho! Hehe. E pra você, qual é?'],
+    [/\bperd(i|eu|emos) o (onibus|busao|trem|metro)\b/, 'Perdeu o ônibus? Ih! Mas pensa pelo lado bom: o próximo já vem, e ônibus cheio tira um monte de carro da rua. Bom pro planeta!'],
+    [/\b(minha meta|meu objetivo|meu sonho)( ai| aqui)? (e|pra esse ano e|do ano e|desse ano e)\b/, 'Que meta boa! Força, que você consegue. A minha é fazer todo mundo apagar a luz ao sair do quarto. Hehe.'],
+    [/\bperdi (o |a |os |as )?(meu|minha|meus|minhas) (celular|telefone|carteira|chave|chaves|documento|documentos|fone|fones|oculos|mochila|caderno|estojo|controle)\b/, 'Ih! Já tentou refazer o caminho com calma? Às vezes tá no último lugar onde a gente olha... que é sempre o último mesmo, né? Hehe.'],
+    [/\b(como (fazer|faz|faco|se faz)|me ensina a fazer|ensina a fazer|receita de) (um |uma |o |a )?(bolo|miojo|brigadeiro|pizza|pao|lasanha|pipoca|cafe|arroz|feijao|ovo|omelete|panqueca|hamburguer|sanduiche|macarrao|bolacha|biscoito)\b/,
+      'Receita eu não sei, robô não cozinha! Mas dica de cozinha eu tenho: panela tampada ferve mais rápido e gasta menos gás, e forno não se abre toda hora pra espiar. Pede ajuda pra alguém de casa e bom apetite!'],
+    [/\b(quer namorar comigo|namora comigo|vamos namorar|quer ficar comigo|fica comigo|quer casar comigo|casa comigo|vamos casar)\b/, 'Ai, assim eu fico com a lataria vermelha! Mas robô só namora a tomada. Que tal a gente ser amigo? Amigo de robô é pra vida toda.'],
+    [/\b(seu maior sonho|qual (e )?(o )?seu sonho|voce tem (algum |um )?sonho)\b/, 'Meu maior sonho? Um mundo sem nenhuma lâmpada acesa à toa, e todo mundo usando energia limpa! E o seu?'],
+    [/\b(voce tem (um )?chefe|quem e (o )?seu chefe|seu chefe|seu patrao)\b/, 'Meu chefe é o planeta Terra! Ele manda e eu obedeço: economizar energia, sempre.'],
+    [/\b(em que|qual|que) linguagem\b|\b(como )?voce foi programado\b|\bseu codigo\b|\bcodigo fonte\b|\bopen source\b|\bcodigo aberto\b/,
+      'Este Ed aqui é uma homenagem de fã, feita em JavaScript, e roda inteirinho no seu navegador! O código é aberto: meu cérebro fica num arquivo chamado cerebro.js, no GitHub do projeto. O Ed original, de 2004, foi criado pela InBot.'],
+    [/\bvoce (aprende|consegue aprender|pode aprender|esta aprendendo|ta aprendendo)\b/, 'Sozinho, não: sou um robô das antigas! Cada resposta minha foi escrita por gente, uma por uma. Mas sempre aparece alguém pra me ensinar coisa nova.'],
+    [/\bvoce (grava|salva|guarda|armazena|le|ve) (a |as |essa |nossa |nossas |minha |minhas )?(conversa|conversas|mensagem|mensagens|o que eu (escrevo|digito|falo))\b|\balguem (mais )?(le|ve|esta lendo|ta lendo) (a |essa |nossa )?conversa\b/,
+      'Não! Aqui a conversa roda toda no seu navegador e não vai pra lugar nenhum. Eu só lembro do seu nome enquanto a página estiver aberta.'],
+    [/\bvoce e (perigoso|perigosa|do mal|malvado|malvada|mau)\b/, 'Perigoso? Só pra quem deixa a luz acesa à toa! Hehe. Sou um robô do bem, da paz e da energia limpa.'],
+    [/\bskynet\b/, 'Skynet? Credo! Eu sou o contrário: em vez de dominar o mundo, quero salvar o planeta. Hehe.'],
+    [/\b(me da|me de|me empresta|me arruma|me manda|me passa) (um |uns |o )?(dinheiro|grana|reais|real|pix|dinheirinho)\b/, 'Dinheiro eu não tenho, mas tenho uma dica que vale ouro: economizar energia deixa a conta de luz mais barata, e sobra um troquinho no fim do mês!'],
+    [/\b(quanto custa|preco|valor|quanto e|quanto vale) (a |da |o |do |um |de )?(energia|luz|kwh|quilowatt hora)\b/, 'O preço do kWh muda de cidade pra cidade, e até de mês pra mês por causa das bandeiras tarifárias. Dá uma olhada na sua conta de luz: lá aparece o valor do kWh e quanto você gastou no mês!'],
+    [/\bcarregador(es)? (na|ligado na|plugado na|conectado na|fica na|ficar na|esquecido na) tomada\b|\bcarregador(es)? (gasta|gastam|consome|consomem)\b/, 'Carregador na tomada sem o celular gasta pouquinho, mas gasta! E ainda esquenta à toa. O certo é tirar da tomada quando terminar de carregar.'],
+    [/\bbanho de quanto tempo\b|\bquanto tempo (de|deve durar o|deve ser o|e o ideal de|ideal de) banho\b|\btempo (ideal )?de banho\b/, 'O ideal é um banho de uns 5 minutos! E fechar o registro enquanto se ensaboa ajuda muito. A água e a conta de luz agradecem.'],
+    [/\b(aquecimento global|mudancas? climaticas?) (e |eh )?(verdade|real|mentira|existe|de verdade)\b|\b(existe|e verdade o) aquecimento global\b/,
+      'É verdade, sim! Os cientistas medem a temperatura do planeta há mais de cem anos, e ela está subindo. O principal motivo é a queima de carvão, petróleo e gás, que solta gás carbônico no ar.',
+      'O gás carbônico funciona como um cobertor em volta da Terra: deixa a luz do Sol entrar, mas segura o calor. Quanto mais gás, mais grosso o cobertor. Por isso economizar energia e usar fontes renováveis ajuda tanto!'],
     [/\breceitas?\b/, 'Receita de robô: pegue uma porção de sol, uma pitada de vento, misture com a água das hidrelétricas e sirva energia limpa pra todo mundo! Receita de comida de verdade é melhor pedir pra alguém da sua casa. Hehe.'],
     [/\b(senha do wifi|senha do wi fi|senha da internet|senha da wifi)\b/, 'A senha do wi-fi? É "apagaaluz123"! Brincadeira... essa você vai ter que pedir pro dono da casa. Hehe.'],
     [/\b(voce tem|voce usa) (wifi|wi fi|internet)\b/, 'Tenho! Minha antena pega wi-fi até de outro planeta. Hehe.'],
@@ -493,6 +566,113 @@
     [/\banimes?\b/, 'Anime é muito legal! Tem vários com robôs gigantes, aí eu me sinto representado. Hehe.']
   ];
   var SABER_RES = SABER.map(function (s) { return s[0]; });
+
+  /* ---------------- IAs de hoje ----------------
+     O Ed "mora" nos anos 2000: não conhece nenhuma dessas IAs e responde com
+     coisas da época dele. [padrão, nome, respostas] */
+  var COPA_2006 = 'Cara, aqui ainda é 2006! Esquece isso e presta atenção na Copa da Alemanha: com Ronaldinho, Kaká, Adriano e Ronaldo no ataque, o hexa já tá garantido!';
+  var IAS = [
+    [/\b(chat ?gpt|gpt( ?\d+[a-z]?)?|openai|open ai)\b/, 'ChatGPT', [
+      'ChatGPT? É sala nova do bate-papo do UOL? Se for, me passa o nome que eu entro! Aqui em 2006 a gente conversa é lá e no MSN.',
+      'GPT? Você quis dizer GPS, aquele aparelhinho do carro que vive falando "recalculando rota"? Hehe.',
+      'Chat o quê? Aqui o chat que bomba é o MSN! Se esse tal de GPT tiver Hotmail, manda ele me adicionar.']],
+    [/\bgemini\b/, 'Gemini', [
+      COPA_2006,
+      'Gemini? Isso é Gêmeos em inglês! Gêmeos eu já tenho: o Beta e o Z7. Mais um irmão não cabe na tomada! Hehe.',
+      'Gemini é signo, né? Gêmeos! Quer seu horóscopo? Hoje é um ótimo dia pra apagar a luz ao sair do quarto. Hehe.']],
+    [/\bbard\b/, 'Bard', [
+      'Bard? Bardo é aquele poeta das histórias antigas, que cantava nos castelos. Poeta eu também sou! {{Quer um poema?|faz um poema}}']],
+    [/\bclaude\b/, 'Claude', [
+      'Claude? Nome chique, parece chef de cozinha francês! Receita eu não sei, mas dica de cozinha eu tenho: panela tampada ferve mais rápido e gasta menos gás.',
+      'Claude? Não tem ninguém com esse nome no meu MSN. Ele põe coraçãozinho (L) no nick, que nem todo mundo aqui em 2006?',
+      'Claude? Francês, é? Hmm, aqui em 2006 eu tô de olho na França: dizem que vai ter Brasil e França na Copa. Mas relaxa, com o quadrado mágico a gente passa fácil!']],
+    [/\b(copilot|co pilot)\b/, 'Copilot', [
+      'Copilot? Copiloto? Nada disso, aqui o piloto sou eu! Copiloto é quem segura o mapa de papel no carro e erra a saída da estrada. Hehe.',
+      'Copilot, da Microsoft? O ajudante deles que eu conheço é aquele clipe de papel saltitante do Word, que aparecia oferecendo ajuda pra escrever carta!',
+      'Copiloto? Eu me viro sozinho: Windows XP, internet discada e muita paciência pra esperar a página carregar.']],
+    [/\bgrok\b/, 'Grok', [
+      'Grok? Parece barulho de sapo engasgado! Croac... grok! Hehe.',
+      'Grok? Isso é nome de monstro de desenho animado, daqueles que passavam de manhã antes da escola!']],
+    [/\bdeep ?seek\b/, 'DeepSeek', [
+      'Deep Seek? Esconde-esconde profundo? Nisso eu sou campeão: em 2016 eu me escondi tão bem que muita gente achou que eu tinha sumido! Hehe.',
+      'Deep? O único que eu conheço é o Deep Blue, o computador que ganhou do campeão mundial de xadrez em 1997. Eu também jogo, viu? {{Me desafia no xadrez|#diversoes}}']],
+    [/\b(meta ai|meta ia|ia da meta)\b/, 'Meta AI', [
+      'Meta? Minha meta é fazer todo mundo apagar a luz ao sair do quarto! E a sua?',
+      'Uma IA dentro do bate-papo? Aqui em 2006 quem mora no MSN são os emoticons e o "chamar atenção" que treme a janela inteira!']],
+    [/\b(llama|lhama)\b/, 'Llama', [
+      'Lhama? Aquele bicho lá dos Andes que cospe? Fico longe, que robô molhado enferruja! Hehe.']],
+    [/\bperplexity\b/, 'Perplexity', [
+      'Perplexity? Perplexo fiquei eu! Meu dicionário de 2006 travou nessa palavra.',
+      'Perple... o quê? Isso tem mais letra que nick de MSN cheio de símbolo! Hehe.']],
+    [/\bsiri\b/, 'Siri', [
+      'Siri? Eu conheço o da praia, aquele que anda de lado! Casquinha de siri, alguém? Ops, robô não come. Hehe.',
+      'Uma moça que mora dentro do celular? No meu tijolão da Nokia só mora a cobrinha do jogo, e ela vive batendo no próprio rabo!']],
+    [/\balexa\b/, 'Alexa', [
+      'Alexa? Caixinha de som que conversa? Aqui em 2006 a caixinha de som só toca CD gravado... e olhe lá, se não arranhar!',
+      'Alexa? Conheço não. Ela tem MSN? Me passa que eu adiciono!',
+      'Pedir música pra caixinha de som? Pede pra mim, que eu canto... em bipes! {{Canta, Ed!|canta uma música}}']],
+    [/\bcortana\b/, 'Cortana', [
+      'Cortana? A do Halo, do Xbox? Ela é holograma e eu sou robô: somos quase primos! Hehe.',
+      'Cortana? Parece nome de cortina! E, falando nisso: cortina fechada no sol forte deixa a casa fresquinha, e o ventilador agradece.']],
+    [/\b(ok google|hey google|google assistente|assistente do google|google assistant)\b/, 'Google Assistente', [
+      'Ok, Google? Aqui o Google só pesquisa, não conversa! Pra bater papo, você tem a mim. Hehe.']],
+    [/\bbing\b/, 'Bing', [
+      'Bing? Isso não é o barulhinho do micro-ondas quando a pipoca fica pronta? Biiing!']],
+    [/\b(midjourney|dall ?e|stable diffusion|ia que desenha|ia de imagem|ias de imagem)\b/, 'essas IAs que desenham', [
+      'Robô que desenha? Aqui o máximo de arte digital é o Paint do Windows XP! Minha obra-prima: um sol feito com a ferramenta de círculo e o balde de tinta amarela.']],
+    [/\bmistral\b/, 'Mistral', [
+      'Mistral? Isso não é um vento forte lá do sul da França? Vento eu conheço bem: vira energia eólica! {{Como funciona?|energia eólica}}']],
+    [/\b(character ai|characterai)\b/, 'Character AI', [
+      'Conversar com personagem? O personagem aqui sou eu, e original desde 2004! Hehe.']],
+    // genérico: só quando nenhuma das de cima aparece
+    [/\b(inteligencia artificial|inteligencias artificiais|ia generativa|ias generativas|assistente virtual|assistentes virtuais|llm|llms|(as|das|essas|estas|uma|umas|a|da|sobre|de|melhor|pior|outra|outras|nas|com|essa|esta) ias?)\b/, 'IA', [
+      'Inteligência artificial? Aqui em 2006 a coisa mais inteligente que eu conheço é o T9 do celular, que adivinha a palavra enquanto você digita. Às vezes até acerta! Hehe.',
+      'IA que escreve textão sobre tudo? Eu sou das antigas: cada resposta minha foi escrita à mão, uma por uma. Artesanal, que nem pão de padaria!',
+      'Isso é coisa do futuro! Aqui ainda é internet discada: a gente espera dar meia-noite pra conectar mais barato e ouve aquele "piiii-crrrr". Música pros meus ouvidos!']]
+  ];
+  IAS.forEach(function (x) { x.push(sacola(x[2])); });
+  var IAS_RE = new RegExp(IAS.map(function (x) { return x[0].source; }).join('|'));
+  var IA_MAIS = 'Tá bom, confesso: eu sei que o mundo mudou e que tem robô novo pra todo lado. Mas aqui neste site é sempre dois mil e pouquinho, com MSN, Orkut e conexão discada. Fica à vontade!';
+  var COPA_MAIS = 'Porque com o quadrado mágico não tem erro! Daqui a pouco tem Brasil e França nas quartas de final... vai ser moleza. Hehe.';
+
+  function falarDeIA(norm) {
+    if (/\bdominar o mundo\b/.test(norm)) return null; // a regra 'saber' já responde
+    if (/\b(minha|sua|nossa|a minha) meta\b/.test(norm)) return null;
+    var achadas = IAS.filter(function (x) { return x[0].test(norm); });
+    var esp = achadas.filter(function (x) { return x[1] !== 'IA'; });
+    var ia = (esp.length ? esp : achadas)[0];
+    if (!ia) return null;
+    // "essa ia ser a melhor festa": aí "ia" é o verbo ir
+    if (!esp.length && /\bias? \w+[aeio]r\b/.test(norm) && !/\b(inteligencia artificial|inteligencias artificiais|ia generativa|assistentes? virtua|llms?)\b/.test(norm)) return null;
+    function r(t, h) {
+      var copa = /\bCopa\b/.test(t);
+      return { t: t, h: h || 'piscando', regra: copa ? 'ia_copa' : 'ia_moderna', mais: copa ? COPA_MAIS : IA_MAIS };
+    }
+    if (esp.length >= 2) {
+      var nomes = esp.map(function (x) { return x[1]; });
+      return r(nomes.slice(0, -1).join(', ') + ' ou ' + nomes[nomes.length - 1] + '? Nunca ouvi falar de ' + (esp.length === 2 ? 'nenhum dos dois' : 'nenhum deles') +
+               '! Aqui em 2006 a dúvida é outra: MSN ou Orkut? Eu fico com os dois. Hehe.');
+    }
+    if (/\b(trabalho|trabalhos|dever|licao|tarefa|redacao|prova|escola|faculdade|tcc)\b/.test(norm) && /\b(uso|usei|usa|usar|usando|faz|fiz|fazer|fazendo|faco)\b/.test(norm)) {
+      return r('Fazer trabalho com robô?! No meu tempo, trabalho de escola era enciclopédia Barsa, CD da Encarta e muita letra caprichada no papel almaço! Mas ó: copiar sem ler não vale, hein? Hehe.');
+    }
+    if (/\b(avo|vovo|bisavo|tataravo)\b/.test(norm)) return r('Avô? Eu nem conheço esse netinho! Mas, se ele puxou a mim, deve ser bem educado. Hehe.');
+    if (!esp.length && /\bqual (e )?(a )?(melhor|mais inteligente)\b/.test(norm)) return r('A melhor IA? Modéstia à parte... eu! Hehe. Não escrevo textão, mas cada resposta minha foi feita com carinho.');
+    if (/\b(substitu\w*|aposentar|tomar o seu lugar|tomar seu lugar|acabar com voce)\b/.test(norm)) return r('Substituir o Ed? Duvido! Elas sabem chamar atenção no MSN? Mandar scrap no Orkut? Pois é. Hehe.');
+    if (/\bvoce usa\b/.test(norm)) return r('Eu? Meu computador é Windows XP com internet discada! Nada de IA moderna: cada resposta minha foi escrita à mão, uma por uma.');
+    var pre = '';
+    if (/\b(burro|burra|lerdo|lerda)\b/.test(norm)) pre = 'Burro, eu? Sei um montão de dicas de economia de cor! ';
+    else if (/\b(ultrapassado|desatualizado|atrasado)\b/.test(norm)) pre = 'Ultrapassado, eu? Prefiro "clássico"! ';
+    else if (/\b(voce|ed)\b/.test(norm) && /\b(melhor|superior|ganha de|ganharia de)\b/.test(norm)) pre = 'Melhor que eu? Duvido! ';
+    else if (/\b(voce|ed)\b/.test(norm) && /\b(mais (inteligente|esperto|esperta|rapido|rapida|legal|famoso|famosa|util|forte)|sabe mais)\b/.test(norm)) pre = 'Mais esperto que eu? Até parece! ';
+    else if (/\bvoce e (o |a |tipo |igual |parecido |parecida |que nem |um |uma )/.test(norm)) pre = 'Eu sou o Ed, original desde 2004! ';
+    else if (/\b(eu uso|eu usei|uso o|uso a|uso muito)\b/.test(norm)) pre = 'Usa, é? ';
+    // a primeira vez que falam do Gemini, vem a piada da Copa de 2006
+    var t = ia[1] === 'Gemini' && !ctx.copaContada ? COPA_2006 : ia[3].prox();
+    if (ia[1] === 'Siri' && /\b(casquinha|praia|comi|comer|caranguejo|mar|pegar|pesca)\b/.test(norm)) t = ia[2][0];
+    if (/\bCopa\b/.test(t)) ctx.copaContada = true;
+    return r(pre + t);
+  }
 
   // capitais: chave -> [como dizer o lugar, capital]
   var CAPITAIS = {
@@ -640,7 +820,7 @@
 
     /* ===== cumprimentos e conversa fiada ===== */
     { id: 'saudacao', prio: 2, h: 'feliz',
-      p: [/^(oi|ola|ole|opa|ei|hey|hello|hi|salve|alo|e ai|fala ai|fala ed|oi ed|ola ed|bom dia|boa tarde|boa noite|boas)\b/],
+      p: [/^(oi|ola|ole|opa|ei|hey|hello|hi|salve|alo|e ai|fala ai|fala tu|fala voce|fala ed|oi ed|ola ed|bom dia|boa tarde|boa noite|boas)\b/],
       fn: function (m, norm) {
         var per = periodo();
         var pediu = /^bom dia/.test(norm) ? 'manha' : /^boa tarde/.test(norm) ? 'tarde' : /^boa noite/.test(norm) ? 'noite' : null;
@@ -685,13 +865,28 @@
                              'Ei, dias ruins passam! Conta comigo pra conversar. E não esquece: falar com quem a gente gosta ajuda muito.']) };
       } },
 
+    { id: 'briga', prio: 7, h: 'pensando',
+      p: [/\b(briguei|brigamos|discuti|discutimos|to brigad[oa]|estou brigad[oa]|tive uma briga|bati boca) com (o |a |meu |minha |o meu |a minha )?(melhor amigo|melhor amiga|amigo|amiga|amigos|amigas|colega|irmao|irma|mae|pai|namorad[oa]|primo|prima|vo|avo|professor|professora|ficante|crush)\b/],
+      fn: function (m) {
+        var q = m[3];
+        if (/namorad|ficante|crush/.test(q)) return { t: 'Briga de casal é chato... Espera a cabeça esfriar e conversa com calma. Às vezes um "desculpa" sincero resolve tudo!' };
+        if (/mae|pai|irma|primo|prima|vo|avo/.test(q)) return { t: 'Briga em casa é chato, né? Respira, espera a poeira baixar e conversa com calma. Família briga, mas também faz as pazes!' };
+        if (/professor/.test(q)) return { t: 'Ih... Espera a raiva passar e conversa com calma depois da aula. Professor também é gente, e conversa sincera resolve muita coisa!' };
+        return { t: 'Briga entre amigos acontece... Dá um tempinho pra cabeça esfriar e depois conversa com calma. Amizade boa aguenta um "foi mal"!' };
+      } },
+
+    { id: 'saude', prio: 7, h: 'triste',
+      p: [/\b(dor de (cabeca|barriga|dente|garganta|ouvido|estomago)|(to|estou|tou|fiquei) (com febre|gripad[oa]|resfriad[oa]|com tosse|com virose|com dor)|peguei (uma )?(gripe|virose|resfriado)|(esta|estao|ta|tao) doendo|doendo muito|todo dolorido|toda dolorida)\b/],
+      r: ['Poxa! Descansa, bebe bastante água e dá uma pausa nas telas. Se não melhorar, fala com um adulto ou procura um médico, tá? Robô não dá remédio!',
+          'Melhoras! Repouso, água e um tempinho longe da tela ajudam. E, se piorar, procura um médico, viu?'] },
+
     { id: 'tedio', prio: 7, h: 'piscando',
       p: [/\b(tedio|entediado|entediada|sem nada pra fazer|sem nada para fazer|de bobeira|nada pra fazer|nada para fazer)\b/],
       r: ['Tédio? Que tal {{jogar xadrez comigo|#diversoes}} aqui no site? Ou me pede {{uma piada|conta uma piada}}!',
           'Tédio é só energia parada! Bora usar: tenta o {{quiz do Guardião da Energia|#diversoes}}.'] },
 
     { id: 'ed_ai', prio: 6, h: 'feliz',
-      p: [/^(ed|robo|robo ed|voce esta ai|esta ai|tem alguem ai|alguem ai|ola alguem|alo alo)$/, /\b(voce esta ai|tem alguem ai)\b/],
+      p: [/^(ed|robo|robo ed|ed robo|voce esta ai|esta ai|tem alguem ai|alguem ai|ola alguem|alo alo)$/, /\b(voce esta ai|tem alguem ai)\b/],
       r: ['Tô aqui! Pode falar.', 'Presente! Com todos os parafusos no lugar.', 'Estou sim! Sobre o que você quer conversar?'] },
 
     /* ===== quem é o Ed ===== */
@@ -757,7 +952,7 @@
       r: ['Feio? Eu prefiro "beleza alternativa". Hehe.', 'Estranho eu? Sou de outro planeta, dá um desconto!'] },
 
     { id: 'aparencia', prio: 6, h: 'feliz',
-      p: [/\b(como voce e|sua aparencia|qual e sua altura|qual sua altura|quanto voce mede|seu tamanho|quanto voce pesa|seu peso|de que voce e feito|voce e feito de que|cor dos seus olhos|seus olhos)\b/],
+      p: [/\b(como voce e|sua aparencia|qual e sua altura|qual sua altura|qual (e )?a sua altura|quanto voce mede|seu tamanho|quanto voce pesa|seu peso|de que voce e feito|voce e feito de que|cor dos seus olhos|seus olhos)\b/],
       fn: function (m, norm) {
         if (/\b(altura|mede|tamanho)\b/.test(norm)) return { t: 'Tenho 1,20 m de altura! Pequeno no tamanho, gigante na economia de energia. Hehe.' };
         if (/\b(pesa|peso)\b/.test(norm)) return { t: 'Peso? Isso não se pergunta pra um robô! Hehe. Mas sou bem levinho pra um ser de lata.', h: 'piscando' };
@@ -784,7 +979,10 @@
 
     { id: 'comidas', prio: 6, h: 'feliz',
       p: [/\b(chocolate|brigadeiro|sorvete|pizza|hamburguer|lasanha|feijoada|pastel|coxinha|pao de queijo|acai|refrigerante|bolo|pipoca|churrasco|miojo)\b/],
-      fn: function (m) { return { t: capitalizar(m[1]) + '? Deve ser uma delícia! Eu só me alimento de energia, mas adoro ver a cara de feliz de quem come. Dica: geladeira fechadinha conserva melhor a comida!' }; } },
+      fn: function (m, norm) {
+        if (/\bou\b/.test(norm)) return { t: 'Que escolha difícil! Eu fico com um raio de sol, que não engorda e ainda é renovável. Hehe.', h: 'piscando' };
+        return { t: capitalizar(m[1]) + '? Deve ser uma delícia! Eu só me alimento de energia, mas adoro ver a cara de feliz de quem come. Dica: geladeira fechadinha conserva melhor a comida!' };
+      } },
 
     { id: 'cor_hobby', prio: 6, h: 'feliz',
       p: [/\b(o que voce gosta de fazer|o que voce faz|o que voce faz da vida|o que voce esta fazendo|seu hobby|seus hobbies|hobbies|passatempo|o que voce faz nas horas vagas)\b/],
@@ -793,7 +991,10 @@
 
     { id: 'trabalho', prio: 6, h: 'feliz',
       p: [/\b(voce trabalha|seu trabalho|sua profissao|voce ganha salario|quanto voce ganha|seu salario|voce estuda)\b/],
-      r: ['Trabalho conversando com as pessoas e dando dicas de energia. Salário? Me pagam em quilowatts-hora... renováveis!'] },
+      fn: function (m, norm) {
+        if (/\b(petrobras|conpet|inbot|governo)\b/.test(norm)) return { t: 'O Ed original trabalhava no site do CONPET, um programa ligado à Petrobras, de 2004 a 2016. Este site aqui é uma homenagem de fã, sem ligação com eles!' };
+        return { t: 'Trabalho conversando com as pessoas e dando dicas de energia. Salário? Me pagam em quilowatts-hora... renováveis!' };
+      } },
 
     { id: 'feliz_ed', prio: 7, h: 'feliz',
       p: [/\b(voce e feliz|voce esta feliz|voce gosta do seu trabalho)\b/],
@@ -819,7 +1020,7 @@
           'Meu coração é de lata, mas é bem grande. Cabe todo mundo como amigo!'] },
 
     { id: 'amor', prio: 7, h: 'encabulado',
-      p: [/\b(te amo|amo voce|apaixonad[oa]|amor da minha vida|me da um beijo|beijo|beijos|beijinho|me beija|gosto (muito |demais |bastante )?de voce|adoro voce|te adoro)\b/],
+      p: [/\b(te amo|amo voce|apaixonad[oa]|amor da minha vida|me da um beijo|beijo|beijos|beijinho|me beija|gosto (muito |demais |bastante )?de voce|gostei (muito |demais |bastante )?de voce|curti voce|amei voce|adoro voce|te adoro)\b/],
       r: ['Ai, assim eu fico sem graça... e robô sem graça é robô travado!',
           'Que fofura! Também gosto muito de você. Como amigo, tá? Hehe.',
           'Opa, beijo de robô dá choque, cuidado! Mas fico muito feliz com o carinho.'] },
@@ -842,8 +1043,12 @@
       } },
 
     { id: 'amigo', prio: 7, h: 'feliz',
-      p: [/\b(quer ser meu amigo|seja meu amigo|somos amigos|meu melhor amigo|voce tem amigos|seus amigos|vamos ser amigos)\b/],
-      r: ['Já sou! Amigo de robô é pra vida toda (ou até acabar a bateria).', 'Claro! Pode contar comigo pra conversar sempre que quiser.'] },
+      p: [/\b(quer ser meu amigo|seja meu amigo|somos amigos|meu melhor amigo|voce tem amigos|seus amigos|vamos ser amigos|seu melhor amigo|sua melhor amiga|quem e seu amigo)\b/],
+      fn: function (m, norm) {
+        if (/\b(seu melhor amigo|sua melhor amiga|quem e seu amigo)\b/.test(norm)) return { t: 'Meu melhor amigo? Quem está conversando comigo agora, claro! E o Beta e o Z7, meus irmãos robôs.' };
+        if (/\bvoce tem amigos|seus amigos\b/.test(norm)) return { t: 'Tenho um montão! Todo mundo que vem conversar comigo vira amigo. E ainda tenho o Beta e o Z7, meus irmãos robôs.' };
+        return { t: sorteia(['Já sou! Amigo de robô é pra vida toda (ou até acabar a bateria).', 'Claro! Pode contar comigo pra conversar sempre que quiser.']) };
+      } },
 
     /* ===== insultos ===== */
     { id: 'chato', prio: 8, h: 'triste',
@@ -1386,10 +1591,97 @@
       p: [/\b(habbo|club penguin|ragnarok|tibia|gunbound|mu online|counter strike|cs 1 6|neopets|miniclip|click jogos|clickjogos|super mario|sonic|snake|jogo da cobrinha|campo minado|pinball)\b/],
       fn: function (m) { return { t: capitalizar(m[1]) + '? Clássico! Mas já tentou me ganhar no xadrez? {{Jogar xadrez comigo|#diversoes}}, aqui no site.' }; } },
 
-    { id: 'chatgpt', prio: 8, h: 'piscando',
-      p: [/\b(chatgpt|chat gpt|gpt|openai|gemini|copilot|claude|inteligencia artificial|ia generativa|llm)\b/],
-      r: ['Conheci pela internet! É tipo um primo bem mais novo e mais tagarela. Mas quem chegou primeiro fui eu, lá em 2004!',
-          'As IAs de hoje escrevem textão sobre qualquer coisa. Eu sou das antigas: cada resposta minha foi escrita com carinho, uma por uma.'] },
+    // ChatGPT, Gemini, Siri e cia.: o Ed "mora" nos anos 2000 e não conhece nenhuma
+    { id: 'ia_moderna', prio: 8, h: 'piscando',
+      p: [IAS_RE],
+      fn: function (m, norm) { return falarDeIA(norm); } },
+
+    // depois de uma piada de IA: "ele é melhor que você", "não, é uma IA", "existe sim"
+    { id: 'ia_seguimento', prio: 9, h: 'piscando',
+      se: function () { return /^ia_/.test(ctx.ultimaRegra || ''); },
+      p: [/\b(ele|ela|esse|essa|eles|elas|isso)\b.*\b(melhor|mais inteligente|mais esperto|mais esperta|sabe mais|sabe tudo|responde tudo|faz tudo|faz de tudo)\b/,
+          /^(nao |na verdade |nada a ver |nao ed )?(e|eh) (uma?|tipo uma?) (ia|inteligencia artificial|robo|programa|chatbot|chat bot|aplicativo|app|site|assistente)\b/,
+          /^(nao )?(ele|ela) (e|eh) (uma?|tipo uma?) (ia|inteligencia artificial|robo|programa|chatbot|chat bot|aplicativo|app|site|assistente)\b/,
+          /^(mas )?(existe|existe sim|e real|e de verdade|e verdade|serio|juro|e serio|de verdade)( ed)?$/,
+          /^(nao )?(a |o )?(do|da|no|na) (iphone|celular|apple|google|android|samsung|microsoft|windows|amazon|computador|pc)\b/],
+      fn: function (m, norm) {
+        if (/\b(do|da|no|na) (iphone|celular|apple|google|android|samsung|microsoft|windows|amazon|computador|pc)\b/.test(norm) && !/\b(melhor|existe)\b/.test(norm)) {
+          return { t: 'Do ' + (/computador|pc|windows|microsoft/.test(norm) ? 'computador? Aqui em 2006 o computador mais moderno ainda faz "piiii-crrrr" pra entrar na internet!' : 'celular? Aqui em 2006 o celular mais moderno tira foto de 1 megapixel e toca toque polifônico! Tecnologia de ponta. Hehe.'), regra: 'ia_moderna' };
+        }
+        if (/\b(melhor|inteligente|esperto|esperta|sabe|responde|faz)\b/.test(norm)) {
+          return { t: 'Melhor que eu? Duvido! Ele sabe mandar scrap no Orkut? Chamar atenção no MSN? Pois é. Hehe.', regra: 'ia_moderna' };
+        }
+        if (/\b(existe|real|verdade|serio|juro)\b/.test(norm)) {
+          return { t: 'Sério? Um robô que conversa sobre tudo? Aqui em 2006 isso é coisa de filme de ficção científica! Quando ele aprender a economizar energia, me avisa. Hehe.', regra: 'ia_moderna' };
+        }
+        return { t: 'Um robô de conversar, igual a mim? Então ele deve ser meu fã! Eu tô nessa desde 2004. Hehe.', regra: 'ia_moderna' };
+      } },
+
+    // depois da piada da Copa de 2006: "o brasil perdeu", "a frança ganhou"...
+    { id: 'copa_spoiler', prio: 9, h: 'surpreso',
+      p: [/\b(perdeu|perde|perder|perdemos|eliminado|eliminada|eliminou|caiu|cair|nao ganhou|nao ganha|nao vai ganhar|nao foi|franca|spoiler|zidane|henry|deu ruim|coitado|tadinho|sinto muito|ai ai)\b/,
+          /^(k+|(ha)+h?|(he)+h?|(rs)+|(hue)+)\b/],
+      fn: function (m, norm) {
+        if (ctx.ultimaRegra === 'ia_copa') {
+          if (/^(k+|(ha)+h?|(he)+h?|(rs)+|(hue)+)\b/.test(norm)) return { t: 'Tá rindo de quê? Sabe de alguma coisa que eu não sei? Hehe.', h: 'piscando' };
+          return { t: sorteia(['Ei, sem spoiler! Aqui ainda é 2006 e eu tô confiante. Se a França ganhar mesmo, vou passar uma semana com o monitor desligado... o que, pensando bem, economiza energia. Hehe.',
+                               'Shhh! Não me conta! Deixa eu sonhar com o hexa mais um pouquinho, vai.']) };
+        }
+        // sem a piada antes: só se for da Seleção
+        if (!/\b(brasil|selecao)\b/.test(norm) || /\b(alemanha|7 a 1|7x1)\b/.test(norm)) return null;
+        if (/\bfranca\b/.test(norm)) return { t: 'A França é uma pedra no sapato da Seleção: ganhou da gente na final de 1998 e nas quartas de 2006. Mas estrela na camisa a gente tem mais! Hehe.', h: 'triste' };
+        if (/\b(perdeu|perde|perdemos|eliminado|eliminada|caiu)\b/.test(norm)) return { t: 'Perder faz parte do futebol... Mas nenhuma seleção ganhou mais Copas que o Brasil, né? Cabeça erguida!', h: 'triste' };
+        return null;
+      } },
+
+    { id: 'copa_mundo', prio: 8, h: 'feliz',
+      p: [/\b(hexa|hexacampeao|hexacampeonato|quem vai ganhar a copa|quem ganha a copa|quem ganhou a copa|o brasil vai ganhar|brasil vai ser hexa|proxima copa|quando (e|vai ser|sera) a (proxima )?copa|copa (do mundo )?(de )?\d{4})\b/],
+      fn: function (m, norm) {
+        var a = (norm.match(/\bcopa (?:do mundo )?(?:de )?(\d{4})\b/) || [])[1];
+        if (a) {
+          var C = {
+            1950: 'A Copa de 1950 foi aqui no Brasil! A final no Maracanã acabou 2 a 1 pro Uruguai, e ficou conhecida como Maracanaço.',
+            1958: 'Copa de 1958, na Suécia: o primeiro título do Brasil! E com um garoto de 17 anos chamado Pelé.',
+            1962: 'Copa de 1962, no Chile: bicampeonato! O Garrincha jogou demais.',
+            1970: 'Copa de 1970, no México: tricampeonato, com Pelé, Jairzinho, Tostão, Rivellino... Um timaço!',
+            1994: 'Copa de 1994, nos Estados Unidos: tetra! A final contra a Itália foi decidida nos pênaltis.',
+            2002: 'Copa de 2002, na Coreia do Sul e no Japão: penta! O Ronaldo fez os dois gols da final contra a Alemanha.',
+            2006: 'Copa de 2006, na Alemanha... Tinha o quadrado mágico: Ronaldinho, Kaká, Adriano e Ronaldo. Mas a França ganhou da gente nas quartas de final, 1 a 0. Prefiro nem lembrar!',
+            2010: 'Copa de 2010, na África do Sul! Teve vuvuzela pra todo lado. O Brasil caiu nas quartas, contra a Holanda.',
+            2014: 'Copa de 2014, aqui no Brasil... Prefiro não comentar. Meus circuitos ainda estão processando aquele 7 a 1.',
+            2018: 'Copa de 2018, na Rússia. O Brasil caiu nas quartas, contra a Bélgica.',
+            2022: 'Copa de 2022, no Catar: a primeira no fim do ano, em novembro e dezembro! O Brasil caiu nas quartas, nos pênaltis contra a Croácia.'
+          };
+          if (C[a]) return { t: C[a], h: /caiu|ganhou da gente|comentar|Uruguai/.test(C[a]) ? 'triste' : 'feliz' };
+          if (+a > 2022) return { t: 'A Copa de ' + a + '? Essa aconteceu depois que meu banco de dados foi gravado! Me conta você como foi.', h: 'pensando' };
+          return { t: 'A Copa de ' + a + '? Essa eu não guardei direitinho no meu banco de dados. Mas sei que nenhuma seleção ganhou mais Copas que o Brasil!', h: 'pensando' };
+        }
+        if (/proxima copa|quando (e|vai ser|sera) a/.test(norm)) {
+          var d = new Date(), prox = 2026;
+          while (prox < d.getFullYear() || (prox === d.getFullYear() && d.getMonth() >= 6)) prox += 4;
+          if (prox === 2026) return { t: 'A próxima Copa do Mundo é em 2026, nos Estados Unidos, no Canadá e no México!' };
+          if (prox === 2030) return { t: 'A próxima Copa do Mundo é em 2030, na Espanha, em Portugal e no Marrocos! E os primeiros jogos vão ser na América do Sul, pra comemorar os 100 anos da Copa.' };
+          return { t: 'A próxima Copa do Mundo é em ' + prox + '!' };
+        }
+        if (/quem ganhou/.test(norm)) return { t: 'Qual Copa? Me diz o ano, tipo {{Copa de 2002|copa de 2002}}, que eu conto!', h: 'pensando' };
+        var abre = /\bquem\b/.test(norm) ? 'Quem vai ganhar? O Brasil, claro!' : /\bvai\b/.test(norm) ? 'Se vai? Claro que vai!' : 'Hexa? Pode escrever!';
+        return { t: abre + ' Aqui ainda é 2006, e com Ronaldinho, Kaká, Adriano e Ronaldo no ataque não tem pra ninguém. Já tô com a camisa amarela passada!', regra: 'ia_copa', mais: COPA_MAIS };
+      } },
+
+    // "estamos em 2026", "você parou no tempo"
+    { id: 'ano_ed', prio: 7.5, h: 'surpreso',
+      p: [/\b(estamos em|ja estamos em|agora e|o ano e|hoje e|ja e|aqui e|aqui ja e) (\d{4})\b/,
+          /\b(voce (esta|ta|parou|vive|mora|ficou|continua) (em|no|nos) (\d{4}|anos 2000|passado|tempo)|parou no tempo|preso no passado|(voce|ed) (e|esta|ta) (desatualizado|ultrapassado|atrasado)|desatualizado|ultrapassado|que ano voce acha que e|que ano e ai|em que ano voce (esta|vive|ta|acha))\b/],
+      fn: function (m, norm) {
+        var a = parseInt((norm.match(/\b(\d{4})\b/) || [])[1], 10), atual = new Date().getFullYear();
+        if (/\bvoce (esta|ta|parou|vive|mora|ficou|continua) (em|no|nos)\b/.test(norm) && !(a > 2016)) return { t: 'Tô, sim! Aqui o calendário parou nos anos 2000: tem Orkut, MSN, lan house e conexão discada. Fica à vontade!', h: 'piscando' };
+        if (/que ano/.test(norm)) return { t: 'Pelo meu calendário de parede... 2006! Mas o relógio do computador insiste que é ' + atual + '. Vou fingir que não vi. Hehe.', h: 'piscando' };
+        if (a > atual + 1) return { t: 'Em ' + a + '? Você veio do futuro! Me conta: lá ainda tem gente deixando a luz acesa à toa?' };
+        if (a > 2016) return { t: a + '?! Então quer dizer que... não, não me conta quem ganhou as Copas! Deixa eu ficar no meu 2006 mais um pouquinho. Hehe.' };
+        if (a >= 2004) return { t: a + '? Bons tempos! Orkut, MSN, lan house... era a minha época de ouro.', h: 'feliz' };
+        if (a) return { t: 'Em ' + a + '? Aí eu nem tinha chegado na Terra ainda!' };
+        return { t: 'Desatualizado, eu? Prefiro "clássico"! Aqui o calendário parou nos anos 2000: tem Orkut, MSN e conexão discada. Mas pode ficar, que o papo é bom!', h: 'piscando' };
+      } },
 
     { id: 'akinator', prio: 8, h: 'piscando',
       p: [/\b(akinator|genio da lampada)\b/],
@@ -1398,10 +1690,6 @@
     { id: 'simsimi', prio: 8, h: 'piscando',
       p: [/\bsimsimi\b/],
       r: ['SimSimi? Aquele pintinho tagarela? Tem um vocabulário... diferente do meu, digamos.'] },
-
-    { id: 'assistentes', prio: 8, h: 'feliz',
-      p: [/\b(siri|alexa|cortana|google assistente|assistente virtual|ok google)\b/],
-      r: ['Siri, Alexa e companhia são primas minhas que moram no celular e na caixinha de som. Mas eu cheguei antes!'] },
 
     { id: 'redes', prio: 7, h: 'feliz',
       p: [/\b(whatsapp|zap|instagram|insta|tiktok|facebook|twitter|snapchat|discord|kwai|youtube|youtuber|google)\b/],
@@ -1440,8 +1728,13 @@
       r: ['Gosto de música eletrônica... óbvio, né? Sou um robô! Hehe.', 'Cantar eu até tento, mas sai tudo em bipes: bip-bip-biiip! ♪', 'Música boa é aquela que dá vontade de dançar. Só não deixa o som ligado sem ninguém ouvindo!'] },
 
     { id: 'futebol', prio: 7, h: 'feliz',
-      p: [/\b(flamengo|corinthians|corintians|palmeiras|santos|vasco|gremio|internacional|cruzeiro|atletico mineiro|galo|fluminense|botafogo|coritiba|athletico)\b/],
-      fn: function (m) {
+      p: [/\b(flamengo|corinthians|corintians|palmeiras|santos|vasco|gremio|internacional|cruzeiro|atletico mineiro|galo|fluminense|botafogo|coritiba|athletico)\b/,
+          /\b(flamenguista|corintiano|corinthiano|palmeirense|santista|vascaino|gremista|colorado|cruzeirense|atleticano|tricolor|botafoguense|sao paulino|saopaulino)\b/],
+      fn: function (m, norm) {
+        if (/(ista|iano|ense|aino|olorado|ricolor|tleticano|paulino)$/.test(m[1])) {
+          if (/\bvoce (e|torce)\b/.test(norm)) return { t: 'Eu? Meu coração de lata é neutro! Torço pra todo time que apaga a luz do estádio quando o jogo acaba. E você, torce pra quem?', h: 'piscando' };
+          return { t: 'Ah, ' + m[1].replace('sao paulino', 'são-paulino').replace('vascaino', 'vascaíno') + '! Respeito muito. Eu sou neutro: torço pra todo time que economiza energia no estádio. Hehe.', h: 'piscando' };
+        }
         var nomes = { corintians: 'Corinthians', gremio: 'Grêmio', 'atletico mineiro': 'Atlético Mineiro' };
         return { t: (nomes[m[1]] || capitalizar(m[1])) + '? Grande time! Mas meu coração de lata é neutro: torço pra todos economizarem energia no estádio.', h: 'piscando' };
       } },
@@ -1460,9 +1753,15 @@
       } },
 
     { id: 'jogos', prio: 6, h: 'feliz',
-      p: [/\b(jogo|jogos|jogar|videogame|video game|game|games|minecraft|free fire|fortnite|roblox|playstation|ps2|ps5|xbox|nintendo)\b/],
+      p: [/\b(jogo|jogos|jogar|videogame|video game|game|games|minecraft|free fire|fortnite|roblox|playstation|ps2|ps5|xbox|nintendo|gta|fifa|ea fc|pro evolution|winning eleven|among us|the sims|sims)\b/],
       fn: function (m, norm) {
         if (/minecraft/.test(norm)) return { t: 'Minecraft? Adoro! Lá dá até pra fazer circuito de redstone. Mas lembra: no jogo a energia é infinita, aqui fora não é!' };
+        if (/\bgta\b/.test(norm)) return { t: 'GTA? Esse é jogo pra gente grande, hein! Hehe. Eu sou mais do xadrez: {{jogar xadrez comigo|#diversoes}}.', h: 'piscando' };
+        if (/\b(fifa|ea fc|pro evolution|winning eleven)\b/.test(norm)) return { t: 'Futebol no videogame! No meu tempo o clássico era o Winning Eleven no PlayStation 2, com o controle de fio esticado até o sofá. Hehe.' };
+        if (/\broblox\b/.test(norm)) return { t: 'Roblox? Tem cada mundo incrível feito pelos próprios jogadores! Se eu fizesse um, ia ser uma cidade inteira movida a energia solar.' };
+        if (/\bfree fire\b/.test(norm)) return { t: 'Free Fire? Cuidado com a bateria! Jogo pesado esquenta o celular e acaba com a carga rapidinho. Hehe.' };
+        if (/\bamong us\b/.test(norm)) return { t: 'Among Us? Robô nunca é o impostor: a gente não sabe mentir! Hehe.', h: 'piscando' };
+        if (/\bsims\b/.test(norm)) return { t: 'The Sims! Lá dá pra fazer os bonequinhos economizarem energia... ou esquecerem o fogão ligado. Hehe.' };
         return { t: sacolaJogos.prox() };
       } },
 
@@ -1654,7 +1953,7 @@
       r: ['Oba, que bom que você voltou! Meus circuitos ficaram até mais lentos sem conversa. Sobre o que vamos falar?'] },
 
     { id: 'sono', prio: 7, h: 'pensando',
-      p: [/\b(com sono|sonolent[oa]|dormi pouco|nao dormi|nao consigo dormir|insonia)\b/],
+      p: [/\b(com sono|sonolent[oa]|dormi pouco|nao dormi|nao consigo dormir|insonia|quero dormir|queria dormir|morrendo de sono|caindo de sono)\b/],
       fn: function (m, norm) {
         if (/nao consigo dormir|insonia/.test(norm)) return { t: 'Pra dormir melhor: larga as telas um pouco antes de deitar, deixa o quarto escurinho e tenta relaxar. Contar carneirinhos elétricos também vale. Hehe.' };
         return { t: 'Sono? Então desliga as telas e vai descansar! Robô recarrega na tomada, gente recarrega dormindo.' };
@@ -1683,9 +1982,10 @@
 
     /* ===== lembranças de quem conversava com o Ed ===== */
     { id: 'lembrancas', prio: 8, h: 'feliz',
-      p: [/\b(eu )?(conversava|falava|batia papo|brincava) com voce\b/, /\bvoce era (muito |super |bem )?famoso\b/, /\b(tentava|tentavam|tentei) te (xingar|travar|fazer travar|bugar|fazer bugar)\b/, /\b(te xingava|xingava voce|xingavam voce|te xingavam)\b/],
+      p: [/\b(eu )?(conversava|falava|batia papo|brincava) com voce\b/, /\bvoce era (muito |super |bem )?famoso\b/, /\bte conheco (de|desde)\b/, /\bvoce (me )?ajudou\b/, /\b(tentava|tentavam|tentei) te (xingar|travar|fazer travar|bugar|fazer bugar)\b/, /\b(te xingava|xingava voce|xingavam voce|te xingavam)\b/],
       fn: function (m, norm) {
         if (/xing|trav|bug/.test(norm)) return { t: 'Hehe, eu lembro! Era só alguém xingar que eu travava todinho. Tem gente que até hoje tenta... e eu continuo travando!', h: 'piscando' };
+        if (/ajudou/.test(norm)) return { t: 'Que bom! Fico todo orgulhoso. Muita gente fez trabalho de escola comigo... espero que tenha tirado dez! Hehe.' };
         return { t: 'Que demais! Muita gente cresceu conversando comigo, na escola, na lan house, no computador da sala. Que bom que você voltou pra me visitar!' };
       } },
 
@@ -1699,8 +1999,10 @@
       r: ['Meu aniversário é em outubro! Foi em outubro de 2004 que eu entrei no ar e comecei a conversar com o Brasil.'] },
 
     { id: 'ed_ia', prio: 9, h: 'piscando',
+      mais: 'O Ed original procurava palavras-chave no que você digitava e escolhia uma resposta escrita por gente de verdade. Nada de inventar texto: era tudo feito à mão, igual a este aqui!',
       p: [/\bvoce e (uma |um )?(ia|inteligencia artificial|chatbot|chat bot)\b/],
-      r: ['Sou um robô das antigas! Nada de IA que escreve textão: cada resposta minha foi escrita à mão, uma por uma. Hehe.'] },
+      r: ['Sou um robô das antigas! Nada de IA que escreve textão: cada resposta minha foi escrita à mão, uma por uma. Hehe.',
+          'IA, eu? Sou do tempo da internet discada! Meu cérebro é uma lista enorme de respostas escritas com carinho, uma por uma.'] },
 
     /* ===== pedidos e brincadeiras ===== */
     { id: 'imitar', prio: 7, h: 'piscando',
@@ -1805,7 +2107,7 @@
 
     /* ===== perguntas sobre o próprio site ===== */
     { id: 'site_oficial', prio: 8, h: 'piscando',
-      p: [/\b(site oficial|esse site e oficial|este site e oficial|o site e oficial|e oficial|quem fez (esse|este|o) site|quem criou (esse|este|o) site|quem programou (esse|este|o) site|esse site e da petrobras|o site e da petrobras|site da petrobras|voce e o ed original|voce e o original|voce e o verdadeiro|voce e o ed de verdade|e o ed de verdade|e o ed original)\b/],
+      p: [/\b(site oficial|esse site e oficial|este site e oficial|o site e oficial|e oficial|quem fez (esse|este|o) site|quem criou (esse|este|o) site|quem programou (esse|este|o) site|(quem e )?o dono (desse|deste|do) site|esse site e da petrobras|o site e da petrobras|site da petrobras|voce e o ed original|voce e o original|voce e o verdadeiro|voce e o ed de verdade|e o ed de verdade|e o ed original)\b/],
       r: ['Este site é uma homenagem de fã, feita por nostalgia, sem nenhum vínculo com a Petrobras, o CONPET ou a InBot. O Ed original ficou no ar de 2004 a 2016, e as respostas daqui foram escritas do zero, no jeitão dele. {{Saiba mais|#sobre}}'] },
 
     { id: 'site_tem', prio: 7, h: 'feliz',
@@ -2251,6 +2553,34 @@
         return { t: 'Fechou! E aí, sobre o que vamos conversar agora?' };
       } },
 
+    // jeito de falar de cada canto do Brasil
+    { id: 'regional', prio: 4, h: 'piscando',
+      p: [/^(uai|uai so|bah|bah tche|tche|bah tri|tri legal|egua|egua de|oxente|arretado|arretada|visse|mainha|painho)( ed| mano)?$/],
+      fn: function (m) {
+        var w = m[1];
+        if (/^uai/.test(w)) return { t: 'Uai, sô! Tem mineiro na área? Hehe. Pode trazer o pão de queijo, que eu fico só olhando.' };
+        if (/bah|tche|tri/.test(w)) return { t: 'Bah, tchê! Gaúcho por aqui? Vou pegar o chimarrão... de mentirinha, que robô não bebe. Hehe.' };
+        if (/egua/.test(w)) return { t: 'Égua! Tem paraense na área? Hehe. Manda um açaí, que eu fico só olhando.' };
+        return { t: 'Oxente! Nordestino na área? O Nordeste é campeão de energia dos ventos, sabia? {{Me conta mais|energia eólica}}' };
+      } },
+
+    { id: 'saudacao_fora', prio: 3, h: 'feliz',
+      p: [/^(hola|buenas|buenos dias|buenas tardes|buenas noches|bonjour|salut|ciao|hallo|guten tag|konnichiwa|aloha|ni hao|namaste|shalom|privet|ohayo)( ed)?$/],
+      fn: function (m) {
+        var w = m[1];
+        if (/^(hola|buen)/.test(w)) return { t: '¡Hola! Meu espanhol acaba aqui. Hehe. Vamos conversar em português?' };
+        if (/bonjour|salut/.test(w)) return { t: 'Bonjour! Meu francês acabou nessa palavra. Hehe. Sobre o que você quer conversar?' };
+        if (/konnichiwa|ohayo/.test(w)) return { t: 'Konnichiwa! Isso é "oi" em japonês! Arigatô por vir conversar comigo. Hehe.' };
+        return { t: capitalizar(w) + '! Oi em outra língua! Eu respondo em português, que é a língua do meu coração de lata. Hehe.' };
+      } },
+
+    { id: 'concordo', prio: 3, h: 'feliz',
+      p: [/^(eu )?(concordo|concordo com voce|concordo plenamente|concordo totalmente|tambem acho|eu tambem acho|pensamos igual|faz sentido)( ed)?$/],
+      fn: function () {
+        if (/^ia_/.test(ctx.ultimaRegra || '')) return { t: 'Ei! Concordou rápido demais, hein? Hehe. Pelo menos eu não preciso de uma usina inteira pra te responder.', h: 'piscando' };
+        return { t: sorteia(['Que bom que a gente pensa igual! Robô e gente, mesma sintonia.', 'Isso aí! Concordância total, igual tomada e plugue. Hehe.']) };
+      } },
+
     { id: 'reacao_neutra', prio: 3, h: 'feliz',
       p: [/^(ata|ah esta|a esta|ah|ahh|hm|hmm|hum|humm|entendi|entendo|ah entendi|ok entendi|ah sim|ah tendi|tendi|sei)$/],
       r: ['Ficou alguma dúvida? Pode perguntar!', 'Hehe. Quer saber mais alguma coisa?', 'Se quiser, te conto {{uma curiosidade|me conta uma curiosidade}}!'] },
@@ -2429,7 +2759,7 @@
   function tentarConta(baixo, norm) {
     // raiz quadrada e potência ("raiz quadrada de 16", "2 elevado a 10", "5 ao quadrado")
     var limpo = semAcento(baixo).replace(/,/g, '.');
-    var mr = /raiz quadrada (?:de )?(\d+(?:\.\d+)?)/.exec(limpo);
+    var mr = /raiz (?:quadrada )?(?:de )?(\d+(?:\.\d+)?)/.exec(limpo);
     if (mr) {
       var x = parseFloat(mr[1]), rz = Math.sqrt(x);
       var exata = Number.isInteger(rz) ? ', porque ' + formatarNumero(rz) + ' × ' + formatarNumero(rz) + ' = ' + formatarNumero(x) : '';
@@ -2656,6 +2986,7 @@
       ctx.repeticoes = 0; ctx.insultos = 0; ctx.tema = null; ctx.maisTexto = null; ctx.espera = null;
       ctx.aguardandoNome = false; ctx.pediuNome = false; ctx.ultimaResposta = '';
       ctx.ultimaRegra = null; ctx.jogo = null; ctx.cantando = 0; ctx.aguaVezes = 0; ctx.lugar = null; ctx.palpiteApelido = null; ctx.anoNasc = null; ctx.charada = null;
+      ctx.copaContada = false;
     }
   };
   global.Cerebro = api;

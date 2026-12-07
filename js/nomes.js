@@ -279,6 +279,7 @@
     ['bob esponja', 'Bob Esponja, que mora num abacaxi no fundo do mar! Lá embaixo não tem conta de luz, né?'],
     ['naruto', 'Naruto! Ele nunca desiste. Igual a mim, que nunca desisto de pedir pra apagar a luz.'],
     ['goku|dragon ball', 'Goku! O Kamehameha é energia pura... mas nem ele consegue acender uma lâmpada com isso. Hehe.'],
+    ['one piece|luffy', 'One Piece! O Luffy é de borracha, e borracha não conduz eletricidade: por isso choque não pega nele. Mas aqui fora ninguém é de borracha, então nada de mexer em fio desencapado, hein?'],
     ['pokemon|pikachu', 'Pikachu! Um Pokémon elétrico. Já pensou se ele ligasse na tomada da sua casa?'],
     ['harry potter|hogwarts', 'Harry Potter! Em Hogwarts eles iluminam tudo com varinha. Bem mais econômico que lâmpada!'],
     ['ben 10', 'Ben 10 e o Omnitrix! Se eu tivesse um, ia virar um alienígena... ah, peraí, eu já sou um!'],

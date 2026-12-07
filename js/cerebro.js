@@ -539,7 +539,11 @@
     [/\b(qual (e )?a )?melhor comida do mundo\b/, 'Pra mim, um raio de sol bem quentinho! Hehe. E pra você, qual é?'],
     [/\bperd(i|eu|emos) o (onibus|busao|trem|metro)\b/, 'Perdeu o ônibus? Ih! Mas pensa pelo lado bom: o próximo já vem, e ônibus cheio tira um monte de carro da rua. Bom pro planeta!'],
     [/\b(minha meta|meu objetivo|meu sonho)( ai| aqui)? (e|pra esse ano e|do ano e|desse ano e)\b/, 'Que meta boa! Força, que você consegue. A minha é fazer todo mundo apagar a luz ao sair do quarto. Hehe.'],
-    [/\bperdi (o |a |os |as )?(meu|minha|meus|minhas) (celular|telefone|carteira|chave|chaves|documento|documentos|fone|fones|oculos|mochila|caderno|estojo|controle)\b/, 'Ih! Já tentou refazer o caminho com calma? Às vezes tá no último lugar onde a gente olha... que é sempre o último mesmo, né? Hehe.'],
+    [/\b(meu|o meu) time (perdeu|perde|caiu|foi rebaixado|levou de|tomou de)\b/, 'Poxa... perder faz parte do futebol. Logo tem outro jogo, e torcedor de verdade não abandona o time!'],
+    [/\b(meu|minha|o|a) (celular|telefone|tablet|notebook) (caiu|quebrou|trincou|rachou)\b/, 'Ih! Tomara que a tela tenha sobrevivido! Capinha e película salvam muito celular por aí. Hehe.'],
+    [/\b(o )?(sistema|site|servidor|jogo|app|aplicativo) (caiu|saiu do ar|ta fora do ar|esta fora do ar)\b/, 'Fora do ar? Ih... Às vezes é só esperar um pouquinho e tentar de novo. Robô também precisa de um tempo pra reiniciar! Hehe.'],
+    [/^(ai |hoje |ontem |nossa )?(eu )?(cai|levei um tombo|tomei um tombo|me machuquei|machuquei)( (da|de|na|no|do)(bicicleta|bike|skate|patinete|escada|cama|patins|arvore|quadra|rua))?$/, 'Ai! Machucou? Lava o machucado com água e sabão e, se doer muito, mostra pra um adulto. E capacete na próxima, hein!'],
+    [/\bperd(i|eu|emos) (o |a |os |as )?(meu |minha |meus |minhas |seu |sua )?(celular|telefone|carteira|chave|chaves|documento|documentos|fone|fones|oculos|mochila|caderno|estojo|controle)\b/, 'Ih! Já tentou refazer o caminho com calma? Às vezes tá no último lugar onde a gente olha... que é sempre o último mesmo, né? Hehe.'],
     [/\b(como (fazer|faz|faco|se faz)|me ensina a fazer|ensina a fazer|receita de) (um |uma |o |a )?(bolo|miojo|brigadeiro|pizza|pao|lasanha|pipoca|cafe|arroz|feijao|ovo|omelete|panqueca|hamburguer|sanduiche|macarrao|bolacha|biscoito)\b/,
       'Receita eu não sei, robô não cozinha! Mas dica de cozinha eu tenho: panela tampada ferve mais rápido e gasta menos gás, e forno não se abre toda hora pra espiar. Pede ajuda pra alguém de casa e bom apetite!'],
     [/\b(quer namorar comigo|namora comigo|vamos namorar|quer ficar comigo|fica comigo|quer casar comigo|casa comigo|vamos casar)\b/, 'Ai, assim eu fico com a lataria vermelha! Mas robô só namora a tomada. Que tal a gente ser amigo? Amigo de robô é pra vida toda.'],
@@ -1043,8 +1047,11 @@
       } },
 
     { id: 'amigo', prio: 7, h: 'feliz',
-      p: [/\b(quer ser meu amigo|seja meu amigo|somos amigos|meu melhor amigo|voce tem amigos|seus amigos|vamos ser amigos|seu melhor amigo|sua melhor amiga|quem e seu amigo)\b/],
+      p: [/\b(quer ser meu amigo|seja meu amigo|somos amigos|meu melhor amigo|minha melhor amiga|voce tem amigos|seus amigos|vamos ser amigos|seu melhor amigo|sua melhor amiga|quem e seu amigo)\b/],
       fn: function (m, norm) {
+        // "ela é minha melhor amiga": a pessoa está contando de alguém
+        if (/\b(e|sao|eh) (o |a )?(meu|minha) melhor (amigo|amiga)\b/.test(norm) && !/\bvoce e\b/.test(norm)) return { t: 'Que legal! Melhor amigo é um tesouro: cuida bem dessa amizade!' };
+        if (/\bvoce e (o |a )?(meu|minha) melhor (amigo|amiga)\b/.test(norm)) return { t: 'Ai, que honra! Você também é um dos meus melhores amigos. Hehe.', h: 'encabulado' };
         if (/\b(seu melhor amigo|sua melhor amiga|quem e seu amigo)\b/.test(norm)) return { t: 'Meu melhor amigo? Quem está conversando comigo agora, claro! E o Beta e o Z7, meus irmãos robôs.' };
         if (/\bvoce tem amigos|seus amigos\b/.test(norm)) return { t: 'Tenho um montão! Todo mundo que vem conversar comigo vira amigo. E ainda tenho o Beta e o Z7, meus irmãos robôs.' };
         return { t: sorteia(['Já sou! Amigo de robô é pra vida toda (ou até acabar a bateria).', 'Claro! Pode contar comigo pra conversar sempre que quiser.']) };
@@ -1153,9 +1160,9 @@
       r: ['As bandeiras tarifárias aparecem na conta de luz: verde, tudo normal; amarela e vermelha, a energia está mais cara de produzir, normalmente porque as usinas térmicas foram ligadas. Bandeira vermelha é hora de caprichar na economia!'] },
 
     { id: 'apagao', prio: 8, h: 'pensando',
-      p: [/\b(apagao|racionamento|blecaute|blackout|acabou a luz|caiu a luz|sem luz|falta de luz|faltou luz|faltou energia|acabou a energia)\b/],
+      p: [/\b(apagao|racionamento|blecaute|blackout|acabou a luz|caiu a luz|sem luz|falta de luz|faltou luz|faltou energia|acabou a energia|caiu a energia|a luz caiu|a energia caiu|a luz acabou|a energia acabou)\b/],
       fn: function (m, norm) {
-        if (/\b(acabou a luz|caiu a luz|sem luz|falta de luz|faltou luz|faltou energia|acabou a energia)\b/.test(norm)) {
+        if (/\b(acabou a luz|caiu a luz|sem luz|falta de luz|faltou luz|faltou energia|acabou a energia|caiu a energia|a luz caiu|a energia caiu|a luz acabou|a energia acabou)\b/.test(norm)) {
           return { t: 'Acabou a luz aí? Tire os aparelhos da tomada pra protegê-los quando a energia voltar, e prefira lanterna a vela, que é mais seguro!', h: 'surpreso' };
         }
         return { t: 'Em 2001 o Brasil passou pelo apagão: choveu pouco, os reservatórios das hidrelétricas baixaram e todo mundo teve que entrar no racionamento de energia. Foi quando muita gente aprendeu a apagar a luz!' };
@@ -1599,7 +1606,10 @@
     // depois de uma piada de IA: "ele é melhor que você", "não, é uma IA", "existe sim"
     { id: 'ia_seguimento', prio: 9, h: 'piscando',
       se: function () { return /^ia_/.test(ctx.ultimaRegra || ''); },
-      p: [/\b(ele|ela|esse|essa|eles|elas|isso)\b.*\b(melhor|mais inteligente|mais esperto|mais esperta|sabe mais|sabe tudo|responde tudo|faz tudo|faz de tudo)\b/,
+      // "ele é melhor que você", "ela sabe tudo" (mas não "essa pizza é melhor" nem "ela é minha melhor amiga")
+      p: [/^(mas |sim |e |ah |ue |claro |com certeza )?(ele|ela|eles|elas)( ai)? (e|eh|sao) (muito |bem |mil vezes |bem )?(melhor|mais inteligente|mais esperto|mais esperta|mais rapido|mais rapida|superior)( (que|do que) (voce|vc|tu|o ed))?( ed)?$/,
+          /^(mas |sim |e |ah |ue |claro )?(ele|ela|eles|elas)( ai)? (sabe mais|sabe tudo|responde tudo|faz tudo|faz de tudo|e melhor que voce|e melhor do que voce|ganha de voce)\b/,
+          /^(mas |sim |e |ah |claro )?(ele|ela|eles|elas) (e|eh) (melhor|mais inteligente|mais esperto|mais esperta) (que|do que) (voce|o ed)\b/,
           /^(nao |na verdade |nada a ver |nao ed )?(e|eh) (uma?|tipo uma?) (ia|inteligencia artificial|robo|programa|chatbot|chat bot|aplicativo|app|site|assistente)\b/,
           /^(nao )?(ele|ela) (e|eh) (uma?|tipo uma?) (ia|inteligencia artificial|robo|programa|chatbot|chat bot|aplicativo|app|site|assistente)\b/,
           /^(mas )?(existe|existe sim|e real|e de verdade|e verdade|serio|juro|e serio|de verdade)( ed)?$/,
@@ -1622,8 +1632,12 @@
       p: [/\b(perdeu|perde|perder|perdemos|eliminado|eliminada|eliminou|caiu|cair|nao ganhou|nao ganha|nao vai ganhar|nao foi|franca|spoiler|zidane|henry|deu ruim|coitado|tadinho|sinto muito|ai ai)\b/,
           /^(k+|(ha)+h?|(he)+h?|(rs)+|(hue)+)\b/],
       fn: function (m, norm) {
-        if (ctx.ultimaRegra === 'ia_copa') {
-          if (/^(k+|(ha)+h?|(he)+h?|(rs)+|(hue)+)\b/.test(norm)) return { t: 'Tá rindo de quê? Sabe de alguma coisa que eu não sei? Hehe.', h: 'piscando' };
+        // só é spoiler se falar da Seleção, ou se for só "caiu", "perdeu", "foi eliminado"...
+        // "o wifi caiu", "meu irmão perdeu o celular": segue a regra normal
+        var daCopa = /\b(brasil|selecao|franca|frances|zidane|henry|hexa|copa|quartas|spoiler|eliminad[oa])\b/.test(norm) ||
+          /^(e |mas |ih |ixi |ai |po |poxa |nossa |ed )?(ele |eles |a gente |nos |voces )?(ja )?(perdeu|perde|perdemos|perderam|vai perder|caiu|cai|caimos|cairam|vai cair|foi eliminado|nao ganhou|nao ganha|nao ganhamos|nao vai ganhar|nao foi|nao vai ser|deu ruim|coitado|tadinho|sinto muito|ai ai)( o jogo| feio| de novo| na real| hein| ed| mano| ne| cara| viu)*$/.test(norm);
+        if (ctx.ultimaRegra === 'ia_copa' && /^(k+|(ha)+h?|(he)+h?|(rs)+|(hue)+)$/.test(norm)) return { t: 'Tá rindo de quê? Sabe de alguma coisa que eu não sei? Hehe.', h: 'piscando' };
+        if (ctx.ultimaRegra === 'ia_copa' && daCopa) {
           return { t: sorteia(['Ei, sem spoiler! Aqui ainda é 2006 e eu tô confiante. Se a França ganhar mesmo, vou passar uma semana com o monitor desligado... o que, pensando bem, economiza energia. Hehe.',
                                'Shhh! Não me conta! Deixa eu sonhar com o hexa mais um pouquinho, vai.']) };
         }
